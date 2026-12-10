@@ -55,9 +55,7 @@ type TotalPorUnidade = {
   quantidade: number;
 };
 
-function formatarQuantidade(
-  valor: number
-) {
+function formatarQuantidade(valor: number) {
   return valor.toLocaleString('pt-BR', {
     maximumFractionDigits: 3,
   });
@@ -72,14 +70,13 @@ function somarPorUnidade(
   >();
 
   for (const item of itens) {
-    const sigla =
-      item.genero.unidade.sigla;
-
+    const sigla = item.genero.unidade.sigla;
     const atual = totais.get(sigla);
 
     if (atual) {
-      atual.quantidade +=
-        Number(item.quantidade);
+      atual.quantidade += Number(
+        item.quantidade
+      );
     } else {
       totais.set(sigla, {
         sigla,
@@ -105,8 +102,7 @@ function TextoTotais({
 }: {
   itens: Estoque[];
 }) {
-  const totais =
-    somarPorUnidade(itens);
+  const totais = somarPorUnidade(itens);
 
   return (
     <span>
@@ -146,16 +142,6 @@ const estiloGenero = {
   borderRadius: '13px',
   padding: '14px',
   marginBottom: '10px',
-};
-
-const estiloLocal = {
-  display: 'flex',
-  justifyContent: 'space-between',
-  alignItems: 'flex-start',
-  gap: '12px',
-  padding: '10px 0',
-  borderTop:
-    '1px solid rgba(255,255,255,0.08)',
 };
 
 export default function EstoqueClient() {
@@ -241,8 +227,7 @@ export default function EstoqueClient() {
         item.genero.categoria?.grupo;
 
       const id =
-        grupo?.id ||
-        'sem-grupo';
+        grupo?.id || 'sem-grupo';
 
       const nome =
         grupo?.nome ||
@@ -349,8 +334,6 @@ export default function EstoqueClient() {
         </button>
       </div>
 
-      {/* ESTADO DE CARREGAMENTO */}
-
       {carregando && (
         <div
           style={{
@@ -360,24 +343,18 @@ export default function EstoqueClient() {
         >
           <p
             className="muted"
-            style={{
-              margin: 0,
-            }}
+            style={{ margin: 0 }}
           >
             Consultando estoque...
           </p>
         </div>
       )}
 
-      {/* ERRO */}
-
       {!carregando && erro && (
         <div className="error">
           {erro}
         </div>
       )}
-
-      {/* SEM SALDO */}
 
       {!carregando &&
         !erro &&
@@ -408,8 +385,6 @@ export default function EstoqueClient() {
             </p>
           </div>
         )}
-
-      {/* GRUPOS */}
 
       {!carregando &&
         !erro &&
@@ -485,7 +460,7 @@ export default function EstoqueClient() {
                 marginBottom: '22px',
               }}
             >
-              {/* CABEÇALHO DO GRUPO */}
+              {/* GRUPO */}
 
               <div
                 style={{
@@ -543,8 +518,6 @@ export default function EstoqueClient() {
                   />
                 </div>
               </div>
-
-              {/* CATEGORIAS */}
 
               {categoriasOrdenadas.map(
                 (categoria) => {
@@ -605,7 +578,7 @@ export default function EstoqueClient() {
                           '18px',
                       }}
                     >
-                      {/* CABEÇALHO CATEGORIA */}
+                      {/* CATEGORIA */}
 
                       <div
                         style={
@@ -639,7 +612,7 @@ export default function EstoqueClient() {
                         </div>
                       </div>
 
-                      {/* GÊNEROS */}
+                      {/* GÊNEROS - SOMENTE TOTAL ATUAL */}
 
                       {generosOrdenados.map(
                         (genero) => {
@@ -666,11 +639,9 @@ export default function EstoqueClient() {
                               }
                             >
                               <div
-                                style={{
-                                  ...estiloResumo,
-                                  marginBottom:
-                                    '10px',
-                                }}
+                                style={
+                                  estiloResumo
+                                }
                               >
                                 <div>
                                   <div
@@ -698,12 +669,10 @@ export default function EstoqueClient() {
                                   </strong>
                                 </div>
 
-                                <div
+                                <strong
                                   style={{
                                     fontSize:
                                       '17px',
-                                    fontWeight:
-                                      800,
                                     whiteSpace:
                                       'nowrap',
                                   }}
@@ -716,112 +685,8 @@ export default function EstoqueClient() {
                                       .unidade
                                       .sigla
                                   }
-                                </div>
+                                </strong>
                               </div>
-
-                              {/* LOCAIS / LOTES */}
-
-                              {genero.itens.map(
-                                (
-                                  item,
-                                  index
-                                ) => (
-                                  <div
-                                    key={
-                                      item.id
-                                    }
-                                    style={{
-                                      ...estiloLocal,
-                                      borderTop:
-                                        index ===
-                                        0
-                                          ? '1px solid rgba(255,255,255,0.08)'
-                                          : estiloLocal.borderTop,
-                                    }}
-                                  >
-                                    <div
-                                      style={{
-                                        minWidth:
-                                          0,
-                                      }}
-                                    >
-                                      <strong
-                                        style={{
-                                          fontSize:
-                                            '14px',
-                                        }}
-                                      >
-                                        {
-                                          item
-                                            .local
-                                            .nome
-                                        }
-                                      </strong>
-
-                                      {item.lote ? (
-                                        <div
-                                          className="muted"
-                                          style={{
-                                            marginTop:
-                                              '3px',
-                                            fontSize:
-                                              '13px',
-                                          }}
-                                        >
-                                          Lote{' '}
-                                          {
-                                            item
-                                              .lote
-                                              .numero
-                                          }
-
-                                          {item
-                                            .lote
-                                            .validade
-                                            ? ` · validade ${new Date(
-                                                item.lote.validade
-                                              ).toLocaleDateString(
-                                                'pt-BR'
-                                              )}`
-                                            : ''}
-                                        </div>
-                                      ) : (
-                                        <div
-                                          className="muted"
-                                          style={{
-                                            marginTop:
-                                              '3px',
-                                            fontSize:
-                                              '13px',
-                                          }}
-                                        >
-                                          Sem lote
-                                        </div>
-                                      )}
-                                    </div>
-
-                                    <strong
-                                      style={{
-                                        whiteSpace:
-                                          'nowrap',
-                                        fontSize:
-                                          '14px',
-                                      }}
-                                    >
-                                      {formatarQuantidade(
-                                        Number(
-                                          item.quantidade
-                                        )
-                                      )}{' '}
-                                      {
-                                        genero
-                                          .unidade
-                                          .sigla
-                                      }
-                                    </strong>
-                                  </div>
-                                )
-                              )}
                             </article>
                           );
                         }
