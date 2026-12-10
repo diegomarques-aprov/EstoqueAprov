@@ -55,31 +55,11 @@ const estiloInfo = {
 };
 
 const tabs = [
-  {
-    id: 'transferencia',
-    nome: 'Transferência',
-    icone: '↔',
-  },
-  {
-    id: 'devolucao',
-    nome: 'Devolução',
-    icone: '↩',
-  },
-  {
-    id: 'perda',
-    nome: 'Perda / Descarte',
-    icone: '⚠',
-  },
-  {
-    id: 'correcao',
-    nome: 'Correção',
-    icone: '±',
-  },
-  {
-    id: 'cancelamento',
-    nome: 'Cancelar saída',
-    icone: '×',
-  },
+  { id: 'transferencia', nome: 'Transferência', icone: '↔' },
+  { id: 'devolucao', nome: 'Devolução', icone: '↩' },
+  { id: 'perda', nome: 'Perda / Descarte', icone: '⚠' },
+  { id: 'correcao', nome: 'Correção', icone: '±' },
+  { id: 'cancelamento', nome: 'Cancelar saída', icone: '×' },
 ];
 
 export default function AjustesClient({
@@ -91,14 +71,9 @@ export default function AjustesClient({
   saidas: S[];
   locais: Local[];
 }) {
-  const [tab, setTab] =
-    useState('transferencia');
-
-  const [msg, setMsg] =
-    useState('');
-
-  const [busy, setBusy] =
-    useState(false);
+  const [tab, setTab] = useState('transferencia');
+  const [msg, setMsg] = useState('');
+  const [busy, setBusy] = useState(false);
 
   async function send(
     url: string,
@@ -108,56 +83,36 @@ export default function AjustesClient({
     setMsg('');
 
     try {
-      const r = await fetch(
-        url,
-        {
-          method: 'POST',
-          headers: {
-            'content-type':
-              'application/json',
-          },
-          body: JSON.stringify(
-            data
-          ),
-        }
-      );
+      const r = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+        },
+        body: JSON.stringify(data),
+      });
 
-      const j =
-        await r.json();
+      const j = await r.json();
 
       setMsg(
         r.ok
           ? 'Operação registrada com sucesso.'
-          : j.error ||
-              'Não foi possível concluir.'
+          : j.error || 'Não foi possível concluir.'
       );
 
       if (r.ok) {
-        setTimeout(
-          () =>
-            location.reload(),
-          700
-        );
+        setTimeout(() => location.reload(), 700);
       }
     } catch {
-      setMsg(
-        'Não foi possível concluir.'
-      );
+      setMsg('Não foi possível concluir.');
     } finally {
       setBusy(false);
     }
   }
 
-  const active =
-    rows.filter(
-      (r) =>
-        r.quantidade > 0
-    );
+  const active = rows.filter((r) => r.quantidade > 0);
 
   return (
     <div>
-      {/* SELETOR DE OPERAÇÃO */}
-
       <div
         style={{
           display: 'grid',
@@ -166,105 +121,69 @@ export default function AjustesClient({
           gap: '8px',
         }}
       >
-        {tabs.map(
-          (item) => {
-            const ativo =
-              tab === item.id;
+        {tabs.map((item) => {
+          const ativo = tab === item.id;
 
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => {
-                  setTab(
-                    item.id
-                  );
-                  setMsg('');
-                }}
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => {
+                setTab(item.id);
+                setMsg('');
+              }}
+              style={{
+                minHeight: '64px',
+                padding: '9px 8px',
+                borderRadius: '12px',
+                border: ativo
+                  ? '1px solid #2b8a57'
+                  : '1px solid #355143',
+                background: ativo
+                  ? '#2b8a57'
+                  : '#0c1811',
+                color: '#eef7f1',
+                cursor: 'pointer',
+                fontWeight: 700,
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '4px',
+              }}
+            >
+              <span style={{ fontSize: '20px', lineHeight: 1 }}>
+                {item.icone}
+              </span>
+
+              <span
                 style={{
-                  minHeight:
-                    '64px',
-                  padding:
-                    '9px 8px',
-                  borderRadius:
-                    '12px',
-                  border: ativo
-                    ? '1px solid #2b8a57'
-                    : '1px solid #355143',
-                  background:
-                    ativo
-                      ? '#2b8a57'
-                      : '#0c1811',
-                  color:
-                    '#eef7f1',
-                  cursor:
-                    'pointer',
-                  fontWeight:
-                    700,
-                  display:
-                    'flex',
-                  flexDirection:
-                    'column',
-                  alignItems:
-                    'center',
-                  justifyContent:
-                    'center',
-                  gap: '4px',
+                  fontSize: '13px',
+                  lineHeight: 1.2,
+                  textAlign: 'center',
                 }}
               >
-                <span
-                  style={{
-                    fontSize:
-                      '20px',
-                    lineHeight: 1,
-                  }}
-                >
-                  {item.icone}
-                </span>
-
-                <span
-                  style={{
-                    fontSize:
-                      '13px',
-                    lineHeight:
-                      1.2,
-                    textAlign:
-                      'center',
-                  }}
-                >
-                  {item.nome}
-                </span>
-              </button>
-            );
-          }
-        )}
+                {item.nome}
+              </span>
+            </button>
+          );
+        })}
       </div>
-
-      {/* MENSAGEM */}
 
       {msg && (
         <div
           className={
-            msg.includes(
-              'sucesso'
-            )
+            msg.includes('sucesso')
               ? 'success'
               : 'error'
           }
-          style={{
-            marginTop: '14px',
-          }}
+          style={{ marginTop: '14px' }}
         >
-          <strong>
-            {msg}
-          </strong>
+          <strong>{msg}</strong>
         </div>
       )}
 
-      {/* OPERAÇÕES */}
-
-      {tab ===
-        'transferencia' && (
+      {tab === 'transferencia' && (
         <Transfer
           rows={active}
           locais={locais}
@@ -275,10 +194,7 @@ export default function AjustesClient({
 
       {tab === 'devolucao' && (
         <Devolucao
-          saidas={saidas.filter(
-            (s) =>
-              !s.cancelada
-          )}
+          saidas={saidas.filter((s) => !s.cancelada)}
           send={send}
           busy={busy}
         />
@@ -300,13 +216,9 @@ export default function AjustesClient({
         />
       )}
 
-      {tab ===
-        'cancelamento' && (
+      {tab === 'cancelamento' && (
         <Cancel
-          saidas={saidas.filter(
-            (s) =>
-              !s.cancelada
-          )}
+          saidas={saidas.filter((s) => !s.cancelada)}
           send={send}
           busy={busy}
         />
@@ -320,48 +232,28 @@ function StockSelect({
   onChange,
 }: {
   rows: Row[];
-  onChange: (
-    id: string
-  ) => void;
+  onChange: (id: string) => void;
 }) {
   return (
     <label>
       Gênero / estoque
 
       <select
-        onChange={(e) =>
-          onChange(
-            e.target.value
-          )
-        }
+        onChange={(e) => onChange(e.target.value)}
         defaultValue=""
       >
-        <option
-          value=""
-          disabled
-        >
+        <option value="" disabled>
           Selecione o estoque
         </option>
 
-        {rows.map(
-          (r) => (
-            <option
-              key={r.id}
-              value={r.id}
-            >
-              {r.genero} ·{' '}
-              {r.quantidade.toLocaleString(
-                'pt-BR'
-              )}{' '}
-              {r.unidade} ·{' '}
-              {r.local}
-              {r.lote
-                ? ' · lote ' +
-                  r.lote
-                : ''}
-            </option>
-          )
-        )}
+        {rows.map((r) => (
+          <option key={r.id} value={r.id}>
+            {r.genero} ·{' '}
+            {r.quantidade.toLocaleString('pt-BR')}{' '}
+            {r.unidade} · {r.local}
+            {r.lote ? ' · lote ' + r.lote : ''}
+          </option>
+        ))}
       </select>
     </label>
   );
@@ -378,23 +270,12 @@ function Transfer({
   send: SendFunction;
   busy: boolean;
 }) {
-  const [id, setId] =
-    useState('');
+  const [id, setId] = useState('');
+  const [dest, setDest] = useState('');
+  const [q, setQ] = useState('');
+  const [obs, setObs] = useState('');
 
-  const [dest, setDest] =
-    useState('');
-
-  const [q, setQ] =
-    useState('');
-
-  const [obs, setObs] =
-    useState('');
-
-  const selecionado =
-    rows.find(
-      (r) =>
-        r.id === id
-    );
+  const selecionado = rows.find((r) => r.id === id);
 
   return (
     <section style={estiloOperacao}>
@@ -405,16 +286,8 @@ function Transfer({
       />
 
       <div style={estiloInfo}>
-        <div
-          className="muted"
-          style={{
-            fontSize: '13px',
-            lineHeight: 1.45,
-          }}
-        >
-          A transferência altera
-          somente a localização física
-          do material.
+        <div className="muted" style={{ fontSize: '13px' }}>
+          A transferência altera somente a localização física do material.
         </div>
       </div>
 
@@ -426,101 +299,58 @@ function Transfer({
         }}
       />
 
-      {selecionado && (
-        <ResumoEstoque
-          row={selecionado}
-        />
-      )}
+      {selecionado && <ResumoEstoque row={selecionado} />}
 
       <label>
         Local de destino
-
         <select
           value={dest}
-          onChange={(e) =>
-            setDest(
-              e.target.value
-            )
-          }
+          onChange={(e) => setDest(e.target.value)}
         >
-          <option value="">
-            Selecione o local
-          </option>
-
-          {locais.map(
-            (r) => (
-              <option
-                key={r.id}
-                value={r.id}
-              >
-                {r.nome}
-              </option>
-            )
-          )}
+          <option value="">Selecione o local</option>
+          {locais.map((r) => (
+            <option key={r.id} value={r.id}>
+              {r.nome}
+            </option>
+          ))}
         </select>
       </label>
 
       <label>
         Quantidade
-
         <input
           placeholder="0"
           type="number"
           min="0"
           step="0.001"
-          inputMode="decimal"
           value={q}
-          onChange={(e) =>
-            setQ(
-              e.target.value
-            )
-          }
+          onChange={(e) => setQ(e.target.value)}
         />
       </label>
 
       <label>
         Observação
-
         <input
           placeholder="Observação opcional"
           value={obs}
-          onChange={(e) =>
-            setObs(
-              e.target.value
-            )
-          }
+          onChange={(e) => setObs(e.target.value)}
         />
       </label>
 
       <button
         className="btn"
-        style={{
-          width: '100%',
-          marginTop: '4px',
-        }}
-        disabled={
-          busy ||
-          !id ||
-          !dest ||
-          !q
-        }
+        style={{ width: '100%' }}
+        disabled={busy || !id || !dest || !q}
         onClick={() =>
-          send(
-            '/api/transferencias',
-            {
-              estoqueId: id,
-              localDestinoId:
-                dest,
-              quantidade:
-                Number(q),
-              observacao: obs,
-            }
-          )
+          send('/api/transferencias', {
+            estoqueId: id,
+            localDestinoId: dest,
+            quantidade: Number(q),
+            observacao: obs,
+          })
         }
       >
-        {busy
-          ? 'Registrando...'
-          : 'Confirmar transferência'}
+        {busy ? 'Registrando...' : 'Confirmar transferência'}
       </button>
     </section>
   );
@@ -535,20 +365,11 @@ function Perda({
   send: SendFunction;
   busy: boolean;
 }) {
-  const [id, setId] =
-    useState('');
+  const [id, setId] = useState('');
+  const [q, setQ] = useState('');
+  const [m, setM] = useState('');
 
-  const [q, setQ] =
-    useState('');
-
-  const [m, setM] =
-    useState('');
-
-  const selecionado =
-    rows.find(
-      (r) =>
-        r.id === id
-    );
+  const selecionado = rows.find((r) => r.id === id);
 
   return (
     <section style={estiloOperacao}>
@@ -558,103 +379,42 @@ function Perda({
         descricao="Registre materiais perdidos, inutilizados ou descartados."
       />
 
-      <div
-        style={{
-          ...estiloInfo,
-          border:
-            '1px solid rgba(245,158,11,0.45)',
-          background:
-            'rgba(245,158,11,0.07)',
-        }}
-      >
-        <strong>
-          Atenção
-        </strong>
+      <StockSelect rows={rows} onChange={setId} />
 
-        <div
-          className="muted"
-          style={{
-            fontSize: '13px',
-            marginTop: '4px',
-          }}
-        >
-          Esta operação reduzirá o
-          saldo disponível do gênero.
-          Informe obrigatoriamente o
-          motivo.
-        </div>
-      </div>
-
-      <StockSelect
-        rows={rows}
-        onChange={setId}
-      />
-
-      {selecionado && (
-        <ResumoEstoque
-          row={selecionado}
-        />
-      )}
+      {selecionado && <ResumoEstoque row={selecionado} />}
 
       <label>
         Quantidade da perda
-
         <input
-          placeholder="0"
           type="number"
           min="0"
           step="0.001"
-          inputMode="decimal"
           value={q}
-          onChange={(e) =>
-            setQ(
-              e.target.value
-            )
-          }
+          onChange={(e) => setQ(e.target.value)}
         />
       </label>
 
       <label>
         Motivo
-
         <textarea
-          placeholder="Informe o motivo da perda ou descarte"
           value={m}
-          onChange={(e) =>
-            setM(
-              e.target.value
-            )
-          }
+          onChange={(e) => setM(e.target.value)}
         />
       </label>
 
       <button
         className="btn"
-        style={{
-          width: '100%',
-          marginTop: '4px',
-        }}
-        disabled={
-          busy ||
-          !id ||
-          !q ||
-          m.length < 3
-        }
+        style={{ width: '100%' }}
+        disabled={busy || !id || !q || m.length < 3}
         onClick={() =>
-          send(
-            '/api/perdas',
-            {
-              estoqueId: id,
-              quantidade:
-                Number(q),
-              motivo: m,
-            }
-          )
+          send('/api/perdas', {
+            estoqueId: id,
+            quantidade: Number(q),
+            motivo: m,
+          })
         }
       >
-        {busy
-          ? 'Registrando...'
-          : 'Confirmar perda / descarte'}
+        {busy ? 'Registrando...' : 'Confirmar perda / descarte'}
       </button>
     </section>
   );
@@ -669,119 +429,159 @@ function Correcao({
   send: SendFunction;
   busy: boolean;
 }) {
-  const [id, setId] =
-    useState('');
+  const [chave, setChave] = useState('');
+  const [q, setQ] = useState('');
+  const [m, setM] = useState('');
 
-  const [q, setQ] =
-    useState('');
+  const generos = Array.from(
+    rows
+      .reduce((mapa, row) => {
+        const key = `${row.genero}|||${row.classe}|||${row.unidade}`;
 
-  const [m, setM] =
-    useState('');
+        const atual = mapa.get(key);
+
+        if (atual) {
+          atual.quantidade += Number(row.quantidade);
+        } else {
+          mapa.set(key, {
+            chave: key,
+            genero: row.genero,
+            classe: row.classe,
+            unidade: row.unidade,
+            quantidade: Number(row.quantidade),
+          });
+        }
+
+        return mapa;
+      }, new Map<
+        string,
+        {
+          chave: string;
+          genero: string;
+          classe: string;
+          unidade: string;
+          quantidade: number;
+        }
+      >())
+      .values()
+  ).sort((a, b) =>
+    a.genero.localeCompare(b.genero, 'pt-BR')
+  );
 
   const selecionado =
-    rows.find(
-      (r) =>
-        r.id === id
-    );
+    generos.find((g) => g.chave === chave);
 
   return (
     <section style={estiloOperacao}>
       <CabecalhoOperacao
         icone="±"
         titulo="Correção de estoque"
-        descricao="Corrija diferenças identificadas entre o saldo registrado e o estoque físico."
+        descricao="Corrija diferenças entre o saldo registrado e o estoque físico."
       />
 
       <div style={estiloInfo}>
-        <strong>
-          Como lançar
-        </strong>
-
+        <strong>Como lançar</strong>
         <div
           className="muted"
-          style={{
-            fontSize: '13px',
-            marginTop: '4px',
-            lineHeight: 1.45,
-          }}
+          style={{ fontSize: '13px', marginTop: '4px' }}
         >
-          Use um valor positivo para
-          acrescentar e negativo para
-          reduzir. O lançamento
-          original permanece no
-          histórico.
+          O saldo abaixo é o total atual do gênero. Use valor positivo
+          para acrescentar e negativo para reduzir. O histórico será
+          preservado.
         </div>
       </div>
 
-      <StockSelect
-        rows={rows}
-        onChange={setId}
-      />
+      <label>
+        Gênero / estoque
+        <select
+          value={chave}
+          onChange={(e) => {
+            setChave(e.target.value);
+            setQ('');
+          }}
+        >
+          <option value="">Selecione o gênero</option>
+
+          {generos.map((g) => (
+            <option key={g.chave} value={g.chave}>
+              {g.genero} ·{' '}
+              {g.quantidade.toLocaleString('pt-BR', {
+                maximumFractionDigits: 3,
+              })}{' '}
+              {g.unidade}
+            </option>
+          ))}
+        </select>
+      </label>
 
       {selecionado && (
-        <ResumoEstoque
-          row={selecionado}
-        />
+        <div style={estiloInfo}>
+          <strong>{selecionado.genero}</strong>
+
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              marginTop: '6px',
+            }}
+          >
+            <span className="muted">
+              {selecionado.classe} · Saldo total atual
+            </span>
+
+            <strong>
+              {selecionado.quantidade.toLocaleString('pt-BR', {
+                maximumFractionDigits: 3,
+              })}{' '}
+              {selecionado.unidade}
+            </strong>
+          </div>
+        </div>
       )}
 
       <label>
         Valor do ajuste
-
         <input
           placeholder="Ex.: -5 ou 3"
           type="number"
           step="0.001"
-          inputMode="decimal"
           value={q}
-          onChange={(e) =>
-            setQ(
-              e.target.value
-            )
-          }
+          onChange={(e) => setQ(e.target.value)}
         />
       </label>
 
       <label>
         Motivo
-
         <textarea
           placeholder="Informe o motivo da correção"
           value={m}
-          onChange={(e) =>
-            setM(
-              e.target.value
-            )
-          }
+          onChange={(e) => setM(e.target.value)}
         />
       </label>
 
       <button
         className="btn"
-        style={{
-          width: '100%',
-          marginTop: '4px',
-        }}
+        style={{ width: '100%' }}
         disabled={
           busy ||
-          !id ||
+          !selecionado ||
           !q ||
-          m.length < 3
+          Number(q) === 0 ||
+          m.trim().length < 3
         }
-        onClick={() =>
-          send(
-            '/api/correcoes',
-            {
-              estoqueId: id,
-              ajuste:
-                Number(q),
-              motivo: m,
-            }
-          )
-        }
+        onClick={() => {
+          if (!selecionado) return;
+
+          send('/api/correcoes', {
+            genero: selecionado.genero,
+            classe: selecionado.classe,
+            unidade: selecionado.unidade,
+            ajuste: Number(q),
+            motivo: m.trim(),
+          });
+        }}
       >
-        {busy
-          ? 'Registrando...'
-          : 'Confirmar correção'}
+        {busy ? 'Registrando...' : 'Confirmar correção'}
       </button>
     </section>
   );
@@ -796,29 +596,13 @@ function Devolucao({
   send: SendFunction;
   busy: boolean;
 }) {
-  const [sid, setSid] =
-    useState('');
+  const [sid, setSid] = useState('');
+  const [gid, setGid] = useState('');
+  const [q, setQ] = useState('');
+  const [m, setM] = useState('');
 
-  const [gid, setGid] =
-    useState('');
-
-  const [q, setQ] =
-    useState('');
-
-  const [m, setM] =
-    useState('');
-
-  const s =
-    saidas.find(
-      (x) =>
-        x.id === sid
-    );
-
-  const itemSelecionado =
-    s?.itens.find(
-      (item) =>
-        item.generoId === gid
-    );
+  const s = saidas.find((x) => x.id === sid);
+  const item = s?.itens.find((i) => i.generoId === gid);
 
   return (
     <section style={estiloOperacao}>
@@ -828,199 +612,83 @@ function Devolucao({
         descricao="Registre o retorno ao estoque de material anteriormente liberado."
       />
 
-      <div style={estiloInfo}>
-        <div
-          className="muted"
-          style={{
-            fontSize: '13px',
-            lineHeight: 1.45,
-          }}
-        >
-          Selecione primeiro a saída
-          original e depois o gênero
-          que está retornando ao
-          depósito.
-        </div>
-      </div>
-
       <label>
         Saída original
-
         <select
           value={sid}
           onChange={(e) => {
-            setSid(
-              e.target.value
-            );
+            setSid(e.target.value);
             setGid('');
-            setQ('');
           }}
         >
-          <option value="">
-            Selecione a saída
-            original
-          </option>
+          <option value="">Selecione a saída original</option>
 
-          {saidas.map(
-            (saida) => (
-              <option
-                key={saida.id}
-                value={saida.id}
-              >
-                Saída{' '}
-                {saida.numero} ·{' '}
-                {saida.classe} ·{' '}
-                {saida.destino} ·{' '}
-                {new Date(
-                  saida.data
-                ).toLocaleDateString(
-                  'pt-BR'
-                )}
-              </option>
-            )
-          )}
+          {saidas.map((saida) => (
+            <option key={saida.id} value={saida.id}>
+              Saída {saida.numero} · {saida.classe} · {saida.destino}
+            </option>
+          ))}
         </select>
       </label>
 
       {s && (
         <label>
           Gênero devolvido
-
           <select
             value={gid}
-            onChange={(e) => {
-              setGid(
-                e.target.value
-              );
-              setQ('');
-            }}
+            onChange={(e) => setGid(e.target.value)}
           >
-            <option value="">
-              Selecione o gênero
-            </option>
+            <option value="">Selecione o gênero</option>
 
-            {s.itens.map(
-              (i) => (
-                <option
-                  key={
-                    i.generoId
-                  }
-                  value={
-                    i.generoId
-                  }
-                >
-                  {i.genero} ·
-                  liberado{' '}
-                  {i.quantidade.toLocaleString(
-                    'pt-BR'
-                  )}{' '}
-                  {i.unidade}
-                </option>
-              )
-            )}
+            {s.itens.map((i) => (
+              <option key={i.generoId} value={i.generoId}>
+                {i.genero} · liberado {i.quantidade.toLocaleString('pt-BR')}{' '}
+                {i.unidade}
+              </option>
+            ))}
           </select>
         </label>
       )}
 
-      {itemSelecionado && (
-        <div
-          style={{
-            background:
-              '#102018',
-            border:
-              '1px solid #284334',
-            borderRadius:
-              '11px',
-            padding:
-              '11px 12px',
-            marginBottom:
-              '14px',
-            display: 'flex',
-            justifyContent:
-              'space-between',
-            gap: '10px',
-          }}
-        >
-          <span
-            className="muted"
-            style={{
-              fontSize: '13px',
-            }}
-          >
-            Quantidade liberada
-          </span>
-
+      {item && (
+        <div style={estiloInfo}>
+          Quantidade liberada:{' '}
           <strong>
-            {itemSelecionado.quantidade.toLocaleString(
-              'pt-BR'
-            )}{' '}
-            {
-              itemSelecionado.unidade
-            }
+            {item.quantidade.toLocaleString('pt-BR')} {item.unidade}
           </strong>
         </div>
       )}
 
       <label>
         Quantidade devolvida
-
         <input
-          placeholder="0"
           type="number"
           min="0"
           step="0.001"
-          inputMode="decimal"
           value={q}
-          onChange={(e) =>
-            setQ(
-              e.target.value
-            )
-          }
+          onChange={(e) => setQ(e.target.value)}
         />
       </label>
 
       <label>
         Motivo / observação
-
-        <input
-          placeholder="Opcional"
-          value={m}
-          onChange={(e) =>
-            setM(
-              e.target.value
-            )
-          }
-        />
+        <input value={m} onChange={(e) => setM(e.target.value)} />
       </label>
 
       <button
         className="btn"
-        style={{
-          width: '100%',
-          marginTop: '4px',
-        }}
-        disabled={
-          busy ||
-          !sid ||
-          !gid ||
-          !q
-        }
+        style={{ width: '100%' }}
+        disabled={busy || !sid || !gid || !q}
         onClick={() =>
-          send(
-            '/api/devolucoes',
-            {
-              saidaId: sid,
-              generoId: gid,
-              quantidade:
-                Number(q),
-              motivo: m,
-            }
-          )
+          send('/api/devolucoes', {
+            saidaId: sid,
+            generoId: gid,
+            quantidade: Number(q),
+            motivo: m,
+          })
         }
       >
-        {busy
-          ? 'Registrando...'
-          : 'Registrar devolução'}
+        {busy ? 'Registrando...' : 'Registrar devolução'}
       </button>
     </section>
   );
@@ -1035,17 +703,8 @@ function Cancel({
   send: SendFunction;
   busy: boolean;
 }) {
-  const [sid, setSid] =
-    useState('');
-
-  const [m, setM] =
-    useState('');
-
-  const selecionada =
-    saidas.find(
-      (s) =>
-        s.id === sid
-    );
+  const [sid, setSid] = useState('');
+  const [m, setM] = useState('');
 
   return (
     <section style={estiloOperacao}>
@@ -1055,134 +714,42 @@ function Cancel({
         descricao="Cancele uma saída mantendo todo o registro para auditoria."
       />
 
-      <div
-        style={{
-          ...estiloInfo,
-          border:
-            '1px solid rgba(245,158,11,0.45)',
-          background:
-            'rgba(245,158,11,0.07)',
-        }}
-      >
-        <strong>
-          Atenção
-        </strong>
-
-        <div
-          className="muted"
-          style={{
-            fontSize: '13px',
-            marginTop: '4px',
-            lineHeight: 1.45,
-          }}
-        >
-          A saída não será apagada. O
-          sistema fará a movimentação
-          inversa e preservará o
-          histórico da operação.
-        </div>
-      </div>
-
       <label>
         Saída
-
         <select
           value={sid}
-          onChange={(e) =>
-            setSid(
-              e.target.value
-            )
-          }
+          onChange={(e) => setSid(e.target.value)}
         >
-          <option value="">
-            Selecione a saída
-          </option>
+          <option value="">Selecione a saída</option>
 
-          {saidas.map(
-            (s) => (
-              <option
-                key={s.id}
-                value={s.id}
-              >
-                Saída {s.numero} ·{' '}
-                {s.classe} ·{' '}
-                {s.destino} ·{' '}
-                {new Date(
-                  s.data
-                ).toLocaleDateString(
-                  'pt-BR'
-                )}
-              </option>
-            )
-          )}
+          {saidas.map((s) => (
+            <option key={s.id} value={s.id}>
+              Saída {s.numero} · {s.classe} · {s.destino}
+            </option>
+          ))}
         </select>
       </label>
 
-      {selecionada && (
-        <div style={estiloInfo}>
-          <strong>
-            Saída nº{' '}
-            {selecionada.numero}
-          </strong>
-
-          <div
-            className="muted"
-            style={{
-              fontSize: '13px',
-              marginTop: '5px',
-              lineHeight: 1.45,
-            }}
-          >
-            {selecionada.classe} ·{' '}
-            {selecionada.destino}
-            <br />
-            {
-              selecionada.itens
-                .length
-            }{' '}
-            item(ns) registrado(s)
-          </div>
-        </div>
-      )}
-
       <label>
         Motivo do cancelamento
-
         <textarea
-          placeholder="Informe obrigatoriamente o motivo"
           value={m}
-          onChange={(e) =>
-            setM(
-              e.target.value
-            )
-          }
+          onChange={(e) => setM(e.target.value)}
         />
       </label>
 
       <button
         className="btn"
-        style={{
-          width: '100%',
-          marginTop: '4px',
-        }}
-        disabled={
-          busy ||
-          !sid ||
-          m.length < 3
-        }
+        style={{ width: '100%' }}
+        disabled={busy || !sid || m.length < 3}
         onClick={() =>
-          send(
-            '/api/cancelamentos',
-            {
-              saidaId: sid,
-              motivo: m,
-            }
-          )
+          send('/api/cancelamentos', {
+            saidaId: sid,
+            motivo: m,
+          })
         }
       >
-        {busy
-          ? 'Cancelando...'
-          : 'Confirmar cancelamento'}
+        {busy ? 'Cancelando...' : 'Confirmar cancelamento'}
       </button>
     </section>
   );
@@ -1198,115 +765,34 @@ function CabecalhoOperacao({
   descricao: string;
 }) {
   return (
-    <div
-      style={{
-        display: 'flex',
-        alignItems:
-          'flex-start',
-        gap: '10px',
-        paddingBottom:
-          '13px',
-        marginBottom:
-          '14px',
-        borderBottom:
-          '1px solid rgba(255,255,255,0.08)',
-      }}
-    >
+    <div style={{ marginBottom: '14px' }}>
+      <strong style={{ fontSize: '17px' }}>
+        {icone} {titulo}
+      </strong>
+
       <div
-        style={{
-          fontSize: '23px',
-          lineHeight: 1,
-          minWidth: '25px',
-          textAlign:
-            'center',
-        }}
+        className="muted"
+        style={{ marginTop: '4px', fontSize: '13px' }}
       >
-        {icone}
-      </div>
-
-      <div>
-        <strong
-          style={{
-            fontSize: '17px',
-          }}
-        >
-          {titulo}
-        </strong>
-
-        <div
-          className="muted"
-          style={{
-            marginTop: '4px',
-            fontSize: '13px',
-            lineHeight: 1.45,
-          }}
-        >
-          {descricao}
-        </div>
+        {descricao}
       </div>
     </div>
   );
 }
 
-function ResumoEstoque({
-  row,
-}: {
-  row: Row;
-}) {
+function ResumoEstoque({ row }: { row: Row }) {
   return (
-    <div
-      style={{
-        background: '#102018',
-        border:
-          '1px solid #284334',
-        borderRadius: '11px',
-        padding: '12px',
-        marginBottom: '14px',
-      }}
-    >
-      <strong>
-        {row.genero}
-      </strong>
+    <div style={estiloInfo}>
+      <strong>{row.genero}</strong>
 
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns:
-            '1fr auto',
-          gap: '8px',
-          marginTop: '7px',
-          alignItems: 'center',
-        }}
-      >
-        <div
-          className="muted"
-          style={{
-            fontSize: '13px',
-            lineHeight: 1.4,
-          }}
-        >
-          {row.classe} ·{' '}
-          {row.local}
-          {row.lote && (
-            <>
-              <br />
-              Lote: {row.lote}
-            </>
-          )}
-        </div>
-
-        <strong
-          style={{
-            whiteSpace: 'nowrap',
-            fontSize: '16px',
-          }}
-        >
-          {row.quantidade.toLocaleString(
-            'pt-BR'
-          )}{' '}
-          {row.unidade}
-        </strong>
+      <div className="muted" style={{ marginTop: '5px' }}>
+        {row.classe} · {row.local}
+        {row.lote ? ` · lote ${row.lote}` : ''}
       </div>
+
+      <strong>
+        {row.quantidade.toLocaleString('pt-BR')} {row.unidade}
+      </strong>
     </div>
   );
 }
