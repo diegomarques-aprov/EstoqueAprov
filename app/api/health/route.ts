@@ -1,7 +1,9 @@
+import packageJson from '@/package.json';
+
 export async function GET() {
   return Response.json({
     status: 'ok',
     app: 'EstoqueAprov',
-    version: '1.7.0',
+    version: packageJson.version,
   });
 }
