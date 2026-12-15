@@ -68,7 +68,7 @@ function Tutorial({
           <strong
             style={{
               display: 'block',
-              fontSize: '16px',
+              fontSize: '17px',
               color: '#173b2a',
             }}
           >
@@ -79,7 +79,7 @@ function Tutorial({
             style={{
               display: 'block',
               marginTop: '3px',
-              fontSize: '12px',
+              fontSize: '14px',
               lineHeight: 1.4,
               color: '#6a5a46',
             }}
@@ -127,7 +127,7 @@ function Titulo({
     <h4
       style={{
         margin: '18px 0 7px',
-        fontSize: '14px',
+        fontSize: '16px',
         color: '#173b2a',
       }}
     >
@@ -145,7 +145,7 @@ function Texto({
     <p
       style={{
         margin: 0,
-        fontSize: '13px',
+        fontSize: '15px',
         lineHeight: 1.65,
         color: '#4e493e',
         textAlign: 'justify',
@@ -167,7 +167,7 @@ function Passos({
         margin: '8px 0 0',
         paddingLeft: '22px',
         color: '#4e493e',
-        fontSize: '13px',
+        fontSize: '15px',
         lineHeight: 1.7,
       }}
     >
@@ -198,7 +198,7 @@ function Aviso({
           ? '1px solid rgba(55, 86, 61, .20)'
           : '1px solid rgba(167, 121, 61, .28)',
         color: '#4e493e',
-        fontSize: '12px',
+        fontSize: '14px',
         lineHeight: 1.55,
       }}
     >
@@ -231,7 +231,7 @@ function Quadro({
         background: 'rgba(55, 86, 61, .07)',
         border: '1px solid rgba(55, 86, 61, .17)',
         color: '#4e493e',
-        fontSize: '12px',
+        fontSize: '14px',
         lineHeight: 1.55,
       }}
     >
@@ -297,7 +297,7 @@ export default function ManualEstoqueAprov() {
             maxWidth: '580px',
             margin: '8px auto 0',
             color: '#5f513f',
-            fontSize: '13px',
+            fontSize: '15px',
             lineHeight: 1.55,
           }}
         >
@@ -311,7 +311,7 @@ export default function ManualEstoqueAprov() {
         style={{
           marginBottom: '10px',
           color: '#79562f',
-          fontSize: '11px',
+          fontSize: '12px',
           fontWeight: 900,
           textTransform: 'uppercase',
           letterSpacing: '1.2px',
@@ -349,7 +349,8 @@ export default function ManualEstoqueAprov() {
             <li>Conferência diária dos gêneros FLV.</li>
             <li>Fechamentos diários ainda pendentes.</li>
             <li>Falta de registro do efetivo previsto para amanhã.</li>
-            <li>Gêneros abaixo do estoque mínimo.</li>
+            <li>Gêneros com saldo positivo abaixo do estoque mínimo.</li>
+            <li>Gêneros ativos com estoque zerado.</li>
             <li>Lotes próximos da validade ou vencidos.</li>
             <li>Lembrete para o cardápio semanal.</li>
             <li>Lembrete mensal do QDAA entre os dias 23 e 25.</li>
@@ -362,6 +363,8 @@ export default function ManualEstoqueAprov() {
               Na tela inicial, abra o <strong>Painel de Avisos</strong>.
             </li>
             <li>Leia os alertas apresentados.</li>
+            <li>Toque no botão de abertura do quadro desejado.</li>
+            <li>Confira os gêneros separados entre QS e QR, sem precisar abrir os relatórios.</li>
             <li>
               Quando houver uma ação disponível, acesse o procedimento
               correspondente e regularize a situação.
@@ -370,6 +373,32 @@ export default function ManualEstoqueAprov() {
               Consulte novamente o painel para acompanhar a atualização.
             </li>
           </Passos>
+
+          <Titulo>Alertas de estoque</Titulo>
+
+          <Quadro titulo="Prestes a acabar">
+            Gêneros ativos com saldo positivo inferior ao estoque mínimo cadastrado.
+          </Quadro>
+          <Quadro titulo="Estoque zerado">
+            Gêneros ativos sem saldo disponível.
+          </Quadro>
+          <Quadro titulo="A vencer">
+            Lotes com saldo positivo e validade nos próximos 30 dias, incluindo o dia atual.
+          </Quadro>
+          <Quadro titulo="Vencidos">
+            Lotes com saldo positivo cuja validade já passou.
+          </Quadro>
+
+          <Titulo>Conferência diária FLV</Titulo>
+          <Passos>
+            <li>Abra o quadro de conferência FLV no Painel de Avisos.</li>
+            <li>Confira fisicamente as quantidades e condições dos hortifrutigranjeiros.</li>
+            <li>Registre a observação necessária e confirme a conferência.</li>
+            <li>Se houver divergência ou perda, utilize o procedimento correspondente em Devoluções e ajustes.</li>
+          </Passos>
+          <Aviso>
+            A conferência não substitui o registro das movimentações de estoque.
+          </Aviso>
 
           <Aviso tipo="informacao">
             Os avisos dependem dos registros existentes no sistema.
@@ -434,14 +463,15 @@ export default function ManualEstoqueAprov() {
           id="consultar-estoque"
           icone="🔎"
           titulo="Consultar estoque"
-          subtitulo="Consulta dos saldos por gênero, local e lote."
+          subtitulo="Consulta consolidada dos saldos por gênero, separados em QS e QR."
         >
           <Titulo>Para que serve</Titulo>
 
           <Texto>
-            Permite verificar quanto existe de cada gênero e onde o
-            material está armazenado, mantendo a separação entre QS e
-            QR.
+            Permite verificar a quantidade total de cada gênero, mantendo
+            a separação entre QS e QR. Cada gênero aparece uma única vez,
+            com a soma dos saldos de seus locais e lotes, inclusive quando
+            estiver zerado ou inativo.
           </Texto>
 
           <Titulo>Como consultar</Titulo>
@@ -449,18 +479,26 @@ export default function ManualEstoqueAprov() {
           <Passos>
             <li>Acesse <strong>Consultar estoque</strong>.</li>
             <li>Escolha QS ou QR.</li>
-            <li>Localize o grupo e a categoria.</li>
+            <li>Abra o grupo e a categoria ou utilize a busca pelo nome.</li>
             <li>Localize o gênero desejado.</li>
-            <li>Confira o saldo e a unidade de medida.</li>
-            <li>
-              Quando aplicável, confira local de armazenamento, lote e
-              validade.
-            </li>
+            <li>Confira o saldo total e a unidade de medida.</li>
+            <li>Utilize os botões dos alertas para consultar estoque baixo,
+              estoque zerado, lotes a vencer e vencidos.</li>
           </Passos>
 
           <Aviso tipo="informacao">
-            A separação por local e lote ajuda na conferência física e
-            na aplicação do PVPS — Primeiro que Vence, Primeiro que Sai.
+            A consulta consolidada não elimina o histórico das entradas,
+            saídas, locais e lotes. A rastreabilidade permanece disponível
+            nos registros e relatórios, e o controle PVPS continua aplicável.
+          </Aviso>
+          <Quadro titulo="Exemplo de saldo consolidado">
+            Um gênero com 20 kg em um local e 30 kg em outro aparece com
+            saldo total de 50 kg. Um recebimento de 10 kg eleva o saldo
+            para 60 kg; uma saída de 5 kg reduz o saldo para 55 kg.
+          </Quadro>
+          <Aviso tipo="informacao">
+            Gêneros inativos continuam visíveis na consulta para acompanhamento,
+            sem que isso signifique autorização para novas movimentações.
           </Aviso>
         </Tutorial>
 
@@ -582,7 +620,9 @@ export default function ManualEstoqueAprov() {
           <Quadro titulo="Devolução">
             Utilize quando parte de uma saída retorna fisicamente ao
             depósito. A quantidade devolvida volta para o estoque de
-            origem correspondente.
+            origem correspondente. Localize a saída e selecione o gênero
+            que efetivamente retornou, conferindo a quantidade disponível
+            para devolução antes de confirmar.
           </Quadro>
 
           <Quadro titulo="Perda / Descarte">
@@ -593,7 +633,15 @@ export default function ManualEstoqueAprov() {
           <Quadro titulo="Correção">
             Utilize para ajustar uma divergência comprovada entre o saldo
             do sistema e a quantidade física. A correção pode aumentar
-            ou diminuir o saldo e deve ser justificada.
+            ou diminuir o saldo e deve ser justificada. Selecione o gênero
+            pelo saldo consolidado e informe a diferença a acrescentar ou
+            abater, sem repetir o gênero por entrada ou lote.
+          </Quadro>
+          <Quadro titulo="Exemplo de correção">
+            Se o sistema indica 50 kg e a conferência física identifica
+            47 kg, registre uma redução de 3 kg. Se identificar 52 kg,
+            registre um acréscimo de 2 kg. Não informe o saldo final como
+            se fosse a quantidade da movimentação.
           </Quadro>
 
           <Quadro titulo="Cancelar saída">
@@ -1688,8 +1736,8 @@ export default function ManualEstoqueAprov() {
             planejamento do Aprovisionamento.
           </Aviso>
         </Tutorial>
-      </div>
-              {/* 16. CARDÁPIO */}
+
+        {/* 16. CARDÁPIO */}
 
         <Tutorial
           id="cardapio"
@@ -1897,15 +1945,16 @@ export default function ManualEstoqueAprov() {
             preparação das refeições.
           </Aviso>
         </Tutorial>
+      </div>
 
       <div
         style={{
-          marginTop: '15px',
+          marginTop: '15px
           paddingTop: '13px',
           borderTop: '1px solid rgba(92, 62, 32, .14)',
           textAlign: 'center',
           color: '#79562f',
-          fontSize: '11px',
+          fontSize: '12px',
           lineHeight: 1.5,
           fontWeight: 700,
         }}
