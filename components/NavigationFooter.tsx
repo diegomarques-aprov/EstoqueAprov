@@ -1,15 +1,12 @@
+
 'use client';
 
-import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import NavegacaoInferior from './NavegacaoInferior';
 
 export default function NavigationFooter() {
   const pathname = usePathname();
 
-  /*
-   * Telas que não precisam
-   * de navegação inferior.
-   */
   const ocultar =
     pathname === '/' ||
     pathname === '/login' ||
@@ -19,16 +16,5 @@ export default function NavigationFooter() {
     return null;
   }
 
-  return (
-    <footer className="navigation-footer">
-      <div className="navigation-footer-inner">
-        <Link
-          href="/inicio"
-          className="navigation-footer-link"
-        >
-          ← Início
-        </Link>
-      </div>
-    </footer>
-  );
+  return <NavegacaoInferior />;
 }
