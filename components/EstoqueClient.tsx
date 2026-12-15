@@ -5,6 +5,7 @@ import {
   useEffect,
   useMemo,
   useState,
+  type CSSProperties,
 } from 'react';
 
 type Unidade = {
@@ -135,35 +136,57 @@ const opcoesAlertas: {
   },
 ];
 
-const estiloLinha = {
+const estiloLinha: CSSProperties = {
   display: 'flex',
   justifyContent: 'space-between',
   alignItems: 'center',
-  gap: '10px',
+  gap: '8px',
+  minWidth: 0,
 };
 
-const estiloBotao = {
+const estiloBotao: CSSProperties = {
   display: 'inline-flex',
   alignItems: 'center',
   justifyContent: 'center',
-  gap: '6px',
+  gap: '5px',
   width: 'auto',
-  minWidth: '0',
-  minHeight: '34px',
+  minWidth: 0,
+  minHeight: '44px',
   padding: '6px 10px',
-  borderRadius: '8px',
-  fontSize: '12px',
-  fontWeight: 700,
+  margin: 0,
+  borderRadius: '7px',
+  fontSize: '14px',
+  fontWeight: 600,
   lineHeight: 1.3,
   cursor: 'pointer',
+  flexShrink: 0,
+  touchAction: 'manipulation',
+  boxSizing: 'border-box',
 };
 
-const estiloPainel = {
+const estiloBotaoNeutro: CSSProperties = {
+  ...estiloBotao,
+  background: '#14271b',
+  border: '1px solid #355143',
+  color: '#d4e2d9',
+};
+
+const estiloPainel: CSSProperties = {
   background: '#0c1811',
   border: '1px solid #284334',
-  borderRadius: '11px',
-  padding: '12px',
-  marginBottom: '14px',
+  borderRadius: '10px',
+  padding: '10px',
+  marginBottom: '10px',
+  boxSizing: 'border-box',
+  minWidth: 0,
+};
+
+const estiloInformacao: CSSProperties = {
+  fontSize: '14px',
+  color: '#b9c9bf',
+  lineHeight: 1.4,
+  margin: '3px 0 0',
+  overflowWrap: 'anywhere',
 };
 
 function formatarQuantidade(valor: number) {
@@ -188,13 +211,8 @@ function formatarData(valor: string) {
 }
 
 function textoValidade(dias: number) {
-  if (dias === 0) {
-    return 'Vence hoje';
-  }
-
-  if (dias === 1) {
-    return 'Vence amanhã';
-  }
+  if (dias === 0) return 'Vence hoje';
+  if (dias === 1) return 'Vence amanhã';
 
   if (dias > 1) {
     return `Vence em ${dias} dias`;
@@ -249,6 +267,52 @@ function ordenarAgrupamentos(
       'pt-BR'
     );
   });
+}
+
+function normalizar(valor: string) {
+  return valor
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+}
+
+function categoriasDoGrupo(
+  itens: Estoque[]
+) {
+  const mapa = new Map<
+    string,
+    Agrupamento
+  >();
+
+  for (const item of itens) {
+    const categoria =
+      item.genero.categoria;
+
+    const id =
+      categoria?.id ||
+      'sem-categoria';
+
+    const nome =
+      categoria?.nome ||
+      'Sem categoria definida';
+
+    const atual = mapa.get(id);
+
+    if (atual) {
+      atual.itens.push(item);
+    } else {
+      mapa.set(id, {
+        id,
+        nome,
+        itens: [item],
+      });
+    }
+  }
+
+  return ordenarAgrupamentos(
+    Array.from(mapa.values())
+  );
 }
 
 export default function EstoqueClient() {
@@ -377,6 +441,7 @@ export default function EstoqueClient() {
         );
       } else {
         setRegistros([]);
+
         setErro(
           estoqueResultado.reason
             instanceof Error
@@ -394,6 +459,7 @@ export default function EstoqueClient() {
         );
       } else {
         setAlertas(alertasVazios);
+
         setErroAlertas(
           alertasResultado.reason
             instanceof Error
@@ -412,6 +478,8 @@ export default function EstoqueClient() {
     };
   }, [classe, atualizacao]);
 
+  /* ALTERAR CLASSE */
+
   function alterarClasse(
     novaClasse: 'QS' | 'QR'
   ) {
@@ -428,6 +496,8 @@ export default function EstoqueClient() {
     setCategoriasAbertas([]);
     setBusca('');
   }
+
+  /* ABRIR E FECHAR RELAÇÕES */
 
   function alternarAlerta(
     tipo: TipoAlerta
@@ -459,7 +529,7 @@ export default function EstoqueClient() {
     );
   }
 
-  /* CONSOLIDAR OS GÊNEROS */
+  /* CONSOLIDAR ESTOQUE POR GÊNERO */
 
   const estoqueConsolidado =
     useMemo(() => {
@@ -498,14 +568,6 @@ export default function EstoqueClient() {
     }, [registros]);
 
   /* BUSCA RÁPIDA */
-
-  function normalizar(valor: string) {
-    return valor
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .toLowerCase()
-      .trim();
-  }
 
   const estoqueFiltrado =
     useMemo(() => {
@@ -560,44 +622,6 @@ export default function EstoqueClient() {
     );
   }, [estoqueFiltrado]);
 
-  function categoriasDoGrupo(
-    itens: Estoque[]
-  ) {
-    const mapa = new Map<
-      string,
-      Agrupamento
-    >();
-
-    for (const item of itens) {
-      const categoria =
-        item.genero.categoria;
-
-      const id =
-        categoria?.id ||
-        'sem-categoria';
-
-      const nome =
-        categoria?.nome ||
-        'Sem categoria definida';
-
-      const atual = mapa.get(id);
-
-      if (atual) {
-        atual.itens.push(item);
-      } else {
-        mapa.set(id, {
-          id,
-          nome,
-          itens: [item],
-        });
-      }
-    }
-
-    return ordenarAgrupamentos(
-      Array.from(mapa.values())
-    );
-  }
-
   function expandirTudo() {
     setGruposAbertos(
       grupos.map((grupo) => grupo.id)
@@ -621,92 +645,46 @@ export default function EstoqueClient() {
     setBusca('');
   }
 
-  /* RELAÇÃO DOS ALERTAS */
+  /* RELAÇÃO DE CADA ALERTA */
 
-  function renderizarAlertas() {
-    if (!alertaAberto) {
-      return null;
-    }
-
-    const opcao = opcoesAlertas.find(
-      (item) =>
-        item.id === alertaAberto
-    );
-
-    if (!opcao) {
-      return null;
-    }
-
-    const lista = alertas[alertaAberto];
+  function renderizarAlertas(
+    tipo: TipoAlerta,
+    cor: string
+  ) {
+    const lista = alertas[tipo];
 
     return (
       <div
         style={{
-          ...estiloPainel,
-          border: `1px solid ${opcao.cor}`,
-          marginTop: '12px',
-          marginBottom: 0,
+          marginTop: '7px',
+          paddingTop: '7px',
+          borderTop: '1px solid #284334',
         }}
       >
-        <div
-          style={{
-            ...estiloLinha,
-            marginBottom: '10px',
-          }}
-        >
-          <strong
-            style={{
-              color: opcao.cor,
-              fontSize: '14px',
-            }}
-          >
-            {opcao.nome}
-            {' ('}
-            {lista.length}
-            {')'}
-          </strong>
-
-          <button
-            type="button"
-            onClick={() =>
-              setAlertaAberto(null)
-            }
-            style={{
-              ...estiloBotao,
-              background: 'transparent',
-              border: '1px solid #355143',
-              color: '#c3d2c9',
-            }}
-          >
-            Fechar
-          </button>
-        </div>
-
         {lista.length === 0 && (
-          <p
-            className="muted"
-            style={{
-              margin: '8px 0',
-              fontSize: '13px',
-            }}
-          >
+          <p style={estiloInformacao}>
             Nenhuma ocorrência.
           </p>
         )}
 
-        {lista.map((item) => (
-          <div
+        {lista.map((item, indice) => (
+          <article
             key={item.id}
             style={{
-              padding: '10px 0',
+              padding: '8px 0',
               borderBottom:
-                '1px solid #23392c',
+                indice < lista.length - 1
+                  ? '1px solid #23392c'
+                  : 'none',
             }}
           >
             <div style={estiloLinha}>
               <strong
                 style={{
-                  fontSize: '14px',
+                  flex: 1,
+                  minWidth: 0,
+                  fontSize: '16px',
+                  lineHeight: 1.4,
                   overflowWrap: 'anywhere',
                 }}
               >
@@ -715,9 +693,10 @@ export default function EstoqueClient() {
 
               <strong
                 style={{
-                  fontSize: '14px',
+                  fontSize: '16px',
                   whiteSpace: 'nowrap',
-                  color: opcao.cor,
+                  flexShrink: 0,
+                  color: cor,
                 }}
               >
                 {formatarQuantidade(
@@ -727,93 +706,71 @@ export default function EstoqueClient() {
               </strong>
             </div>
 
-            {'estoqueMinimo' in item && (
-              <div
-                className="muted"
-                style={{
-                  fontSize: '12px',
-                  marginTop: '4px',
-                }}
-              >
-                {item.estoqueMinimo !==
-                  null && (
-                  <>
-                    Mínimo:{' '}
-                    {formatarQuantidade(
-                      item.estoqueMinimo
-                    )}{' '}
-                    {item.unidade}
-                  </>
-                )}
-              </div>
-            )}
+            {'estoqueMinimo' in item &&
+              item.estoqueMinimo !== null && (
+                <p style={estiloInformacao}>
+                  Estoque mínimo:{' '}
+                  {formatarQuantidade(
+                    item.estoqueMinimo
+                  )}{' '}
+                  {item.unidade}
+                </p>
+              )}
 
             {'validade' in item && (
               <>
-                <div
-                  className="muted"
-                  style={{
-                    fontSize: '12px',
-                    marginTop: '4px',
-                  }}
-                >
+                <p style={estiloInformacao}>
                   Lote: {item.lote}
-                  {' · '}
+                </p>
+
+                <p style={estiloInformacao}>
                   Validade:{' '}
                   {formatarData(
                     item.validade
                   )}
-                </div>
+                </p>
 
-                <div
+                <p
                   style={{
-                    fontSize: '12px',
-                    color: opcao.cor,
-                    marginTop: '4px',
+                    ...estiloInformacao,
+                    color: cor,
+                    fontWeight: 600,
                   }}
                 >
                   {textoValidade(
                     item.diasRestantes
                   )}
-                </div>
+                </p>
 
-                {item.locais.length >
-                  0 && (
-                  <div
-                    className="muted"
-                    style={{
-                      fontSize: '11px',
-                      marginTop: '4px',
-                    }}
-                  >
-                    {item.locais.join(
-                      ' · '
-                    )}
-                  </div>
+                {item.locais.length > 0 && (
+                  <p style={estiloInformacao}>
+                    Local:{' '}
+                    {item.locais.join(' · ')}
+                  </p>
                 )}
               </>
             )}
 
-            {item.situacao ===
-              'INATIVO' && (
-              <div
-                className="muted"
-                style={{
-                  fontSize: '11px',
-                  marginTop: '4px',
-                }}
-              >
+            {item.situacao === 'INATIVO' && (
+              <p style={estiloInformacao}>
                 Gênero inativo
-              </div>
+              </p>
             )}
-          </div>
+          </article>
         ))}
       </div>
     );
   }
 
   return (
-    <>
+    <div
+      className="estoque-compacto"
+      style={{
+        fontSize: '15px',
+        lineHeight: 1.45,
+        minWidth: 0,
+      }}
+    >
       {/* SELETOR QS / QR */}
 
       <div
@@ -821,8 +778,8 @@ export default function EstoqueClient() {
           display: 'flex',
           alignItems: 'center',
           flexWrap: 'wrap',
-          gap: '8px',
-          marginBottom: '14px',
+          gap: '7px',
+          marginBottom: '12px',
         }}
       >
         {(['QS', 'QR'] as const).map(
@@ -838,7 +795,9 @@ export default function EstoqueClient() {
               }
               style={{
                 ...estiloBotao,
-                minWidth: '66px',
+                minWidth: '62px',
+                fontSize: '16px',
+                fontWeight: 700,
 
                 background:
                   classe === opcao
@@ -867,22 +826,23 @@ export default function EstoqueClient() {
             )
           }
           style={{
-            ...estiloBotao,
-            background: '#0c1811',
-            border: '1px solid #355143',
-            color: '#c3d2c9',
+            ...estiloBotaoNeutro,
+            opacity: carregando ? 0.6 : 1,
           }}
         >
           ↻ Atualizar
         </button>
       </div>
 
+      {/* CARREGAMENTO */}
+
       {carregando && (
         <p
-          className="muted"
+          role="status"
           style={{
-            fontSize: '13px',
-            padding: '10px 0',
+            ...estiloInformacao,
+            padding: '8px 0',
+            fontSize: '15px',
           }}
         >
           Consultando estoque...
@@ -891,44 +851,111 @@ export default function EstoqueClient() {
 
       {!carregando && (
         <>
-          {/* PAINEL DE ALERTAS */}
+          {/* ALERTAS DO ESTOQUE */}
 
-          <section style={estiloPainel}>
-            <strong
+          <h2 className="ec-titulo-secao">
+            Alertas do estoque — {classe}
+          </h2>
+
+          {erroAlertas ? (
+            <div
+              role="alert"
+              className="error"
+            >
+              {erroAlertas}
+            </div>
+          ) : (
+            <div
               style={{
-                display: 'block',
-                fontSize: '15px',
-                marginBottom: '10px',
+                marginBottom: '14px',
               }}
             >
-              Alertas do estoque
-            </strong>
+              {opcoesAlertas.map(
+                (opcao) => {
+                  const aberto =
+                    alertaAberto ===
+                    opcao.id;
 
-            {erroAlertas ? (
-              <div className="error">
-                {erroAlertas}
-              </div>
-            ) : (
-              <>
-                <div
-                  style={{
-                    display: 'flex',
-                    flexWrap: 'wrap',
-                    gap: '7px',
-                  }}
-                >
-                  {opcoesAlertas.map(
-                    (opcao) => {
-                      const aberto =
-                        alertaAberto ===
-                        opcao.id;
+                  const quantidade =
+                    alertas.resumo[
+                      opcao.id
+                    ];
 
-                      return (
+                  const corAtiva =
+                    quantidade === 0
+                      ? '#a9b9af'
+                      : opcao.cor;
+
+                  return (
+                    <section
+                      key={opcao.id}
+                      style={{
+                        ...estiloPainel,
+                        borderColor:
+                          `${corAtiva}55`,
+                        background:
+                          `${corAtiva}06`,
+                        marginBottom: '7px',
+                      }}
+                    >
+                      <div
+                        className="ec-alerta-cabecalho"
+                      >
+                        {/* TÍTULO NÃO CLICÁVEL */}
+
+                        <div
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '6px',
+                            flex: 1,
+                            minWidth: 0,
+                          }}
+                        >
+                          <span
+                            aria-hidden="true"
+                            style={{
+                              color: corAtiva,
+                              fontSize: '17px',
+                              flexShrink: 0,
+                            }}
+                          >
+                            {opcao.icone}
+                          </span>
+
+                          <strong
+                            style={{
+                              fontSize: '16px',
+                              lineHeight: 1.35,
+                              overflowWrap: 'anywhere',
+                            }}
+                          >
+                            {opcao.nome}
+                          </strong>
+                        </div>
+
+                        <strong
+                          style={{
+                            fontSize: '20px',
+                            color: corAtiva,
+                            flexShrink: 0,
+                            fontVariantNumeric:
+                              'tabular-nums',
+                          }}
+                        >
+                          {quantidade}
+                        </strong>
+
+                        {/* SOMENTE O BOTÃO ABRE */}
+
                         <button
-                          key={opcao.id}
                           type="button"
-                          aria-expanded={
-                            aberto
+                          aria-expanded={aberto}
+                          aria-controls={
+                            `alerta-${opcao.id}`
+                          }
+                          aria-label={
+                            `${aberto ? 'Fechar' : 'Ver'} ${opcao.nome}`
                           }
                           onClick={() =>
                             alternarAlerta(
@@ -937,65 +964,45 @@ export default function EstoqueClient() {
                           }
                           style={{
                             ...estiloBotao,
-
-                            color:
-                              opcao.cor,
-
+                            color: corAtiva,
                             border:
-                              `1px solid ${opcao.cor}`,
-
+                              `1px solid ${corAtiva}88`,
                             background:
                               aberto
-                                ? `${opcao.cor}20`
+                                ? `${corAtiva}18`
                                 : 'transparent',
                           }}
                         >
-                          <span>
-                            {opcao.icone}
-                          </span>
-
-                          <span>
-                            {opcao.nome}
-                          </span>
-
-                          <span
-                            style={{
-                              background:
-                                `${opcao.cor}20`,
-                              borderRadius:
-                                '6px',
-                              padding:
-                                '2px 5px',
-                            }}
-                          >
-                            {
-                              alertas
-                                .resumo[
-                                opcao.id
-                              ]
-                            }
-                          </span>
-
-                          <span>
-                            {aberto
-                              ? '▴'
-                              : '▾'}
-                          </span>
+                          {aberto
+                            ? 'Fechar ▴'
+                            : 'Ver ▾'}
                         </button>
-                      );
-                    }
-                  )}
-                </div>
+                      </div>
 
-                {renderizarAlertas()}
-              </>
-            )}
-          </section>
+                      <div
+                        id={`alerta-${opcao.id}`}
+                        hidden={!aberto}
+                      >
+                        {aberto &&
+                          renderizarAlertas(
+                            opcao.id,
+                            opcao.cor
+                          )}
+                      </div>
+                    </section>
+                  );
+                }
+              )}
+            </div>
+          )}
 
           {/* ESTOQUE GERAL */}
 
           {erro ? (
-            <div className="error">
+            <div
+              role="alert"
+              className="error"
+            >
               {erro}
             </div>
           ) : (
@@ -1008,27 +1015,22 @@ export default function EstoqueClient() {
                 }}
               >
                 <div>
-                  <strong
+                  <h2
+                    className="ec-titulo-secao"
                     style={{
-                      fontSize: '16px',
+                      margin: 0,
                     }}
                   >
                     Estoque geral
-                  </strong>
+                  </h2>
 
-                  <div
-                    className="muted"
-                    style={{
-                      fontSize: '12px',
-                      marginTop: '3px',
-                    }}
-                  >
+                  <p style={estiloInformacao}>
                     {
                       estoqueConsolidado
                         .length
                     }{' '}
                     gêneros cadastrados
-                  </div>
+                  </p>
                 </div>
 
                 <div
@@ -1040,66 +1042,51 @@ export default function EstoqueClient() {
                 >
                   <button
                     type="button"
-                    onClick={
-                      expandirTudo
-                    }
-                    style={{
-                      ...estiloBotao,
-                      background:
-                        'transparent',
-                      border:
-                        '1px solid #355143',
-                      color: '#c3d2c9',
-                    }}
+                    onClick={expandirTudo}
+                    style={estiloBotaoNeutro}
                   >
                     Expandir
                   </button>
 
                   <button
                     type="button"
-                    onClick={
-                      recolherTudo
-                    }
-                    style={{
-                      ...estiloBotao,
-                      background:
-                        'transparent',
-                      border:
-                        '1px solid #355143',
-                      color: '#c3d2c9',
-                    }}
+                    onClick={recolherTudo}
+                    style={estiloBotaoNeutro}
                   >
                     Recolher
                   </button>
                 </div>
               </div>
 
-              {/* PESQUISA POR NOME */}
+              {/* BUSCA DE GÊNEROS */}
 
               <div
                 style={{
                   display: 'flex',
                   alignItems: 'center',
                   gap: '6px',
-                  marginBottom: '14px',
+                  marginBottom: '12px',
                 }}
               >
                 <input
                   type="search"
                   aria-label="Buscar gênero"
                   value={busca}
-                  onChange={(e) =>
+                  onChange={(event) =>
                     setBusca(
-                      e.target.value
+                      event.target.value
                     )
                   }
                   placeholder="Buscar gênero..."
                   style={{
                     flex: 1,
+                    width: '100%',
                     minWidth: 0,
+                    minHeight: '44px',
                     margin: 0,
-                    fontSize: '14px',
-                    minHeight: '36px',
+                    padding: '8px 10px',
+                    fontSize: '16px',
+                    boxSizing: 'border-box',
                   }}
                 />
 
@@ -1109,27 +1096,18 @@ export default function EstoqueClient() {
                     onClick={() =>
                       setBusca('')
                     }
-                    style={{
-                      ...estiloBotao,
-                      background:
-                        'transparent',
-                      border:
-                        '1px solid #355143',
-                      color: '#c3d2c9',
-                    }}
+                    style={estiloBotaoNeutro}
                   >
                     Limpar
                   </button>
                 )}
               </div>
 
-              {estoqueFiltrado.length ===
-                0 && (
+              {estoqueFiltrado.length === 0 && (
                 <p
-                  className="muted"
                   style={{
-                    fontSize: '13px',
-                    padding: '12px 0',
+                    ...estiloInformacao,
+                    padding: '8px 0',
                   }}
                 >
                   {busca
@@ -1138,7 +1116,7 @@ export default function EstoqueClient() {
                 </p>
               )}
 
-              {/* GRUPOS RECOLHÍVEIS */}
+              {/* GRUPOS DE GÊNEROS */}
 
               {grupos.map((grupo) => {
                 const aberto =
@@ -1151,23 +1129,11 @@ export default function EstoqueClient() {
                   <section
                     key={grupo.id}
                     style={{
-                      background:
-                        '#0c1811',
-                      border:
-                        '1px solid #284334',
-                      borderRadius:
-                        '10px',
-                      marginBottom:
-                        '8px',
-                      padding: '10px',
+                      ...estiloPainel,
+                      marginBottom: '8px',
                     }}
                   >
-                    <div
-                      style={{
-                        ...estiloLinha,
-                        flexWrap: 'wrap',
-                      }}
-                    >
+                    <div style={estiloLinha}>
                       <div
                         style={{
                           flex: 1,
@@ -1176,43 +1142,33 @@ export default function EstoqueClient() {
                       >
                         <strong
                           style={{
-                            fontSize:
-                              '14px',
+                            fontSize: '17px',
+                            lineHeight: 1.35,
+                            overflowWrap:
+                              'anywhere',
                           }}
                         >
                           {grupo.nome}
                         </strong>
 
-                        <div
-                          className="muted"
-                          style={{
-                            fontSize:
-                              '11px',
-                            marginTop:
-                              '4px',
-                          }}
-                        >
-                          {
-                            grupo.itens
-                              .length
-                          }{' '}
+                        <p style={estiloInformacao}>
+                          {grupo.itens.length}{' '}
                           gêneros
                           {' · '}
                           {somarPorUnidade(
                             grupo.itens
                           )}
-                        </div>
+                        </p>
                       </div>
 
                       <button
                         type="button"
-                        aria-expanded={
-                          aberto
+                        aria-expanded={aberto}
+                        aria-label={
+                          `${aberto ? 'Fechar' : 'Ver'} ${grupo.nome}`
                         }
                         disabled={
-                          Boolean(
-                            busca.trim()
-                          )
+                          Boolean(busca.trim())
                         }
                         onClick={() =>
                           alternarGrupo(
@@ -1220,18 +1176,12 @@ export default function EstoqueClient() {
                           )
                         }
                         style={{
-                          ...estiloBotao,
-                          background:
-                            '#14271b',
-                          border:
-                            '1px solid #355143',
-                          color:
-                            '#c3d2c9',
+                          ...estiloBotaoNeutro,
+                          minWidth: '44px',
+                          fontSize: '17px',
                         }}
                       >
-                        {aberto
-                          ? '▴'
-                          : '▾'}
+                        {aberto ? '▴' : '▾'}
                       </button>
                     </div>
 
@@ -1240,8 +1190,9 @@ export default function EstoqueClient() {
                     {aberto && (
                       <div
                         style={{
-                          marginTop:
-                            '12px',
+                          marginTop: '8px',
+                          borderTop:
+                            '1px solid #284334',
                         }}
                       >
                         {categoriasDoGrupo(
@@ -1260,27 +1211,12 @@ export default function EstoqueClient() {
                               );
 
                             return (
-                              <div
-                                key={
-                                  chave
-                                }
-                                style={{
-                                  background:
-                                    'rgba(255,255,255,0.025)',
-                                  border:
-                                    '1px solid #23392c',
-                                  borderRadius:
-                                    '8px',
-                                  padding:
-                                    '9px',
-                                  marginBottom:
-                                    '7px',
-                                }}
+                              <section
+                                key={chave}
+                                className="ec-categoria"
                               >
                                 <div
-                                  style={
-                                    estiloLinha
-                                  }
+                                  style={estiloLinha}
                                 >
                                   <div
                                     style={{
@@ -1290,34 +1226,34 @@ export default function EstoqueClient() {
                                   >
                                     <strong
                                       style={{
-                                        fontSize:
-                                          '13px',
+                                        fontSize: '16px',
+                                        lineHeight: 1.35,
+                                        color: '#dce9e0',
+                                        overflowWrap:
+                                          'anywhere',
                                       }}
                                     >
-                                      {
-                                        categoria.nome
-                                      }
+                                      {categoria.nome}
                                     </strong>
 
-                                    <div
-                                      className="muted"
-                                      style={{
-                                        fontSize:
-                                          '11px',
-                                        marginTop:
-                                          '3px',
-                                      }}
+                                    <p
+                                      style={
+                                        estiloInformacao
+                                      }
                                     >
                                       {somarPorUnidade(
                                         categoria.itens
                                       )}
-                                    </div>
+                                    </p>
                                   </div>
 
                                   <button
                                     type="button"
                                     aria-expanded={
                                       categoriaAberta
+                                    }
+                                    aria-label={
+                                      `${categoriaAberta ? 'Fechar' : 'Ver'} ${categoria.nome}`
                                     }
                                     disabled={
                                       Boolean(
@@ -1330,13 +1266,11 @@ export default function EstoqueClient() {
                                       )
                                     }
                                     style={{
-                                      ...estiloBotao,
+                                      ...estiloBotaoNeutro,
+                                      minWidth: '44px',
+                                      fontSize: '17px',
                                       background:
                                         'transparent',
-                                      border:
-                                        '1px solid #355143',
-                                      color:
-                                        '#c3d2c9',
                                     }}
                                   >
                                     {categoriaAberta
@@ -1345,30 +1279,24 @@ export default function EstoqueClient() {
                                   </button>
                                 </div>
 
-                                {/* GÊNEROS */}
+                                {/* GÊNEROS CONSOLIDADOS */}
 
                                 {categoriaAberta && (
                                   <div
                                     style={{
-                                      marginTop:
-                                        '8px',
+                                      marginTop: '6px',
                                     }}
                                   >
                                     {categoria.itens.map(
                                       (item) => (
                                         <div
                                           key={
-                                            item
-                                              .genero
-                                              .id
+                                            item.genero.id
                                           }
-                                          style={{
-                                            ...estiloLinha,
-                                            padding:
-                                              '9px 2px',
-                                            borderTop:
-                                              '1px solid #23392c',
-                                          }}
+                                          className="ec-genero"
+                                          style={
+                                            estiloLinha
+                                          }
                                         >
                                           <div
                                             style={{
@@ -1376,55 +1304,53 @@ export default function EstoqueClient() {
                                               minWidth: 0,
                                             }}
                                           >
-                                            <strong
+                                            <span
                                               style={{
-                                                fontSize:
-                                                  '13px',
+                                                fontSize: '15px',
+                                                lineHeight: 1.4,
                                                 overflowWrap:
                                                   'anywhere',
                                               }}
                                             >
                                               {
-                                                item
-                                                  .genero
-                                                  .nome
+                                                item.genero.nome
                                               }
-                                            </strong>
+                                            </span>
 
-                                            {item
-                                              .genero
-                                              .situacao ===
+                                            {item.genero.situacao ===
                                               'INATIVO' && (
-                                              <div
-                                                className="muted"
+                                              <p
                                                 style={{
-                                                  fontSize:
-                                                    '10px',
-                                                  marginTop:
-                                                    '3px',
+                                                  ...estiloInformacao,
+                                                  fontSize: '13px',
                                                 }}
                                               >
                                                 Inativo
-                                              </div>
+                                              </p>
                                             )}
                                           </div>
 
                                           <strong
                                             style={{
-                                              fontSize:
-                                                '13px',
+                                              fontSize: '16px',
+                                              fontWeight: 700,
                                               whiteSpace:
                                                 'nowrap',
+                                              flexShrink: 0,
+                                              color:
+                                                item.quantidade <= 0
+                                                  ? '#f87171'
+                                                  : '#eef7f1',
+                                              fontVariantNumeric:
+                                                'tabular-nums',
                                             }}
                                           >
                                             {formatarQuantidade(
                                               item.quantidade
                                             )}{' '}
+
                                             {
-                                              item
-                                                .genero
-                                                .unidade
-                                                .sigla
+                                              item.genero.unidade.sigla
                                             }
                                           </strong>
                                         </div>
@@ -1432,7 +1358,7 @@ export default function EstoqueClient() {
                                     )}
                                   </div>
                                 )}
-                              </div>
+                              </section>
                             );
                           }
                         )}
@@ -1445,6 +1371,81 @@ export default function EstoqueClient() {
           )}
         </>
       )}
-    </>
+
+      {/* ESTILOS EXCLUSIVOS DA CONSULTA */}
+
+      <style>{`
+        .estoque-compacto {
+          box-sizing: border-box;
+          width: 100%;
+        }
+
+        .estoque-compacto .ec-titulo-secao {
+          font-size: 18px;
+          font-weight: 700;
+          line-height: 1.35;
+          margin: 12px 0 9px;
+        }
+
+        .estoque-compacto .ec-alerta-cabecalho {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 8px;
+          min-width: 0;
+        }
+
+        .estoque-compacto .ec-categoria {
+          padding: 9px 0 7px 5px;
+          border-bottom: 1px solid #284334;
+          min-width: 0;
+        }
+
+        .estoque-compacto .ec-categoria:last-child {
+          border-bottom: 0;
+          padding-bottom: 2px;
+        }
+
+        .estoque-compacto .ec-genero {
+          padding: 8px 2px;
+          border-top: 1px solid #23392c;
+          min-width: 0;
+        }
+
+        .estoque-compacto button:focus-visible {
+          outline: 2px solid #a8d9b9;
+          outline-offset: 3px;
+        }
+
+        .estoque-compacto button:disabled {
+          opacity: 0.6;
+          cursor: not-allowed;
+        }
+
+        @media (max-width: 600px) {
+          .estoque-compacto .ec-alerta-cabecalho {
+            gap: 6px;
+          }
+
+          .estoque-compacto .ec-titulo-secao {
+            font-size: 17px;
+          }
+
+          .estoque-compacto .ec-categoria {
+            padding-left: 2px;
+          }
+
+          .estoque-compacto .ec-genero {
+            padding: 8px 0;
+          }
+        }
+
+        @media (max-width: 340px) {
+          .estoque-compacto .ec-alerta-cabecalho {
+            flex-wrap: wrap;
+          }
+        }
+      `}</style>
+    </div>
   );
 }
