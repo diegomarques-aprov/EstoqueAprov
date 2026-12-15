@@ -1,3 +1,4 @@
+
 import { prisma } from '@/lib/prisma';
 import { requireOperacaoEstoque } from '@/lib/guard';
 
@@ -8,74 +9,123 @@ export async function GET(req: Request) {
     return guard.error;
   }
 
-  const classe = new URL(
-    req.url
-  ).searchParams.get('classe');
+  const params = new URL(req.url).searchParams;
+  const classe = params.get('classe');
+  const consultaCompleta =
+    params.get('consultaCompleta') === 'true';
 
-  const rows =
-    await prisma.estoqueLocal.findMany({
-      where: {
-        genero: {
-          situacao: 'ATIVO',
+  const filtroClasse =
+    classe === 'QS' || classe === 'QR'
+      ? { classe: classe as 'QS' | 'QR' }
+      : {};
 
-          ...(classe === 'QS' ||
-          classe === 'QR'
-            ? { classe }
-            : {}),
-        },
-      },
+  // Consulta completa de todos os gêneros cadastrados.
+  // Inclui ativos, inativos e gêneros sem saldo.
+
+  if (consultaCompleta) {
+    const generos = await prisma.genero.findMany({
+      where: filtroClasse,
 
       include: {
-        genero: {
-          include: {
-            unidade: true,
+        unidade: true,
 
-            categoria: {
-              include: {
-                grupo: true,
-              },
-            },
+        categoria: {
+          include: {
+            grupo: true,
           },
         },
 
-        local: true,
-        lote: true,
+        estoques: {
+          select: {
+            quantidade: true,
+          },
+        },
       },
 
-      orderBy: [
-        {
-          genero: {
-            categoria: {
-              grupo: {
-                nome: 'asc',
-              },
+      orderBy: {
+        nome: 'asc',
+      },
+    });
+
+    return Response.json(
+      generos.map(({ estoques, ...genero }) => {
+        const quantidade = estoques.reduce(
+          (total, item) =>
+            total + Number(item.quantidade),
+          0
+        );
+
+        return {
+          id: genero.id,
+          generoId: genero.id,
+          quantidade,
+          genero,
+          local: null,
+          lote: null,
+        };
+      })
+    );
+  }
+
+  // Mantém a consulta original para as demais
+  // funcionalidades do sistema.
+
+  const rows = await prisma.estoqueLocal.findMany({
+    where: {
+      genero: {
+        situacao: 'ATIVO',
+        ...filtroClasse,
+      },
+    },
+
+    include: {
+      genero: {
+        include: {
+          unidade: true,
+
+          categoria: {
+            include: {
+              grupo: true,
             },
           },
         },
+      },
 
-        {
-          genero: {
-            categoria: {
+      local: true,
+      lote: true,
+    },
+
+    orderBy: [
+      {
+        genero: {
+          categoria: {
+            grupo: {
               nome: 'asc',
             },
           },
         },
+      },
 
-        {
-          genero: {
+      {
+        genero: {
+          categoria: {
             nome: 'asc',
           },
         },
-      ],
-    });
+      },
+
+      {
+        genero: {
+          nome: 'asc',
+        },
+      },
+    ],
+  });
 
   return Response.json(
     rows.map((item) => ({
       ...item,
-
-      quantidade: Number(
-        item.quantidade
-      ),
+      quantidade: Number(item.quantidade),
     }))
   );
 }
