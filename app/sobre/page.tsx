@@ -112,11 +112,7 @@ export default function SobrePage() {
               marginBottom: '12px',
             }}
           >
-            <span
-              style={{
-                fontSize: '24px',
-              }}
-            >
+            <span style={{ fontSize: '24px' }}>
               ◈
             </span>
 
@@ -170,7 +166,7 @@ export default function SobrePage() {
           </p>
         </section>
 
-        {/* RECURSOS */}
+        {/* RECURSOS DO SISTEMA */}
 
         <section
           style={{
@@ -197,47 +193,46 @@ export default function SobrePage() {
             style={{
               display: 'grid',
               gridTemplateColumns:
-                'repeat(auto-fit, minmax(135px, 1fr))',
-              gap: '10px',
+                'repeat(auto-fit, minmax(min(115px, 100%), 1fr))',
+              gap: '8px',
             }}
           >
             {[
               ['📦', 'Estoque QS e QR'],
               ['↓', 'Recebimentos'],
-              ['↑', 'Saídas'],
+              ['↑', 'Saídas de gêneros'],
               ['↺', 'Devoluções e ajustes'],
-              ['🥬', 'Controle de FLV'],
-              ['📅', 'Cardápio'],
+              ['🥬', 'Conferência diária FLV'],
+              ['⚠', 'Painel de Avisos'],
+              ['📅', 'Cardápio semanal'],
               ['👥', 'Efetivo alimentado'],
-              ['📊', 'Relatórios'],
+              ['✓', 'Fechamento Diário'],
+              ['📊', 'Relatórios gerenciais'],
               ['📋', 'QDAA mensal'],
               ['🚚', 'Ressuprimento QS'],
             ].map(([icone, texto]) => (
               <div
                 key={texto}
                 style={{
-                  minHeight: '78px',
-                  padding: '13px',
+                  minHeight: '64px',
+                  padding: '10px',
                   display: 'flex',
                   flexDirection: 'column',
                   justifyContent: 'space-between',
-                  gap: '8px',
-                  borderRadius: '14px',
+                  gap: '6px',
+                  borderRadius: '12px',
                   background:
                     'rgba(55, 86, 61, .09)',
                   border:
                     '1px solid rgba(55, 86, 61, .14)',
                   color: '#294735',
-                  fontSize: '13px',
+                  fontSize: '14px',
                   fontWeight: 800,
                   lineHeight: 1.3,
+                  overflowWrap: 'anywhere',
                 }}
               >
-                <span
-                  style={{
-                    fontSize: '20px',
-                  }}
-                >
+                <span style={{ fontSize: '20px' }}>
                   {icone}
                 </span>
 
@@ -247,7 +242,7 @@ export default function SobrePage() {
           </div>
         </section>
 
-        {/* PRINCÍPIOS */}
+        {/* GESTÃO E RASTREABILIDADE */}
 
         <section
           style={{
@@ -299,6 +294,45 @@ export default function SobrePage() {
               textIndent: '1.8em',
             }}
           >
+            A consulta de estoque apresenta os
+            saldos consolidados por gênero,
+            separados entre QS e QR, incluindo
+            os gêneros cadastrados sem saldo.
+            Os recebimentos, saídas, devoluções
+            e ajustes atualizam as respectivas
+            quantidades, preservando o histórico
+            das movimentações.
+          </p>
+
+          <p
+            style={{
+              margin: '14px 0 0',
+              fontSize: '15px',
+              lineHeight: 1.7,
+              color: '#f5ead6',
+              textAlign: 'justify',
+              textIndent: '1.8em',
+            }}
+          >
+            O Painel de Avisos auxilia no
+            acompanhamento dos gêneros abaixo
+            do estoque mínimo, estoques zerados,
+            lotes próximos do vencimento e
+            lotes vencidos, além das pendências
+            operacionais e dos lembretes
+            relacionados ao Aprovisionamento.
+          </p>
+
+          <p
+            style={{
+              margin: '14px 0 0',
+              fontSize: '15px',
+              lineHeight: 1.7,
+              color: '#f5ead6',
+              textAlign: 'justify',
+              textIndent: '1.8em',
+            }}
+          >
             O planejamento de Ressuprimento QS
             considera o ciclo normal bimestral,
             mantendo também a possibilidade de
@@ -308,7 +342,7 @@ export default function SobrePage() {
           </p>
         </section>
 
-        {/* IDENTIFICAÇÃO */}
+        {/* IDENTIFICAÇÃO DO DESENVOLVEDOR */}
 
         <section
           style={{
@@ -383,11 +417,136 @@ export default function SobrePage() {
           </div>
         </section>
 
+        {/* NOVIDADES DA ATUALIZAÇÃO */}
+
+        <section
+          style={{
+            padding: '20px',
+            marginBottom: '16px',
+            borderRadius: '20px',
+            background: 'rgba(255, 250, 238, .78)',
+            border: '1px solid rgba(92, 62, 32, .18)',
+            boxShadow:
+              '0 8px 24px rgba(73, 48, 27, .12)',
+          }}
+        >
+          <h2
+            style={{
+              margin: '0 0 6px',
+              color: '#173b2a',
+              fontSize: '20px',
+            }}
+          >
+            Novidades da atualização
+          </h2>
+
+          <p
+            style={{
+              margin: '0 0 14px',
+              fontSize: '14px',
+              lineHeight: 1.5,
+              color: '#79562f',
+              fontWeight: 600,
+            }}
+          >
+            Melhorias na gestão, organização e
+            utilização do sistema.
+          </p>
+
+          {[
+            {
+              titulo: 'Estoque consolidado',
+              descricao:
+                'Consulta do saldo total de cada gênero, sem repetição das entradas realizadas.',
+            },
+            {
+              titulo: 'Painel de Avisos',
+              descricao:
+                'Alertas organizados por tipo de ocorrência, com separação entre QS e QR.',
+            },
+            {
+              titulo: 'Controle de validade',
+              descricao:
+                'Identificação dos lotes a vencer em até 30 dias e dos lotes vencidos que ainda possuem saldo.',
+            },
+            {
+              titulo: 'Conferência diária FLV',
+              descricao:
+                'Registro da conferência, identificação do responsável e observações sobre conservação e prioridade de consumo.',
+            },
+            {
+              titulo: 'Devoluções e ajustes',
+              descricao:
+                'Melhorias na seleção dos gêneros e na apresentação das quantidades disponíveis.',
+            },
+            {
+              titulo: 'Visualização pelo celular',
+              descricao:
+                'Letras mais legíveis, botões compactos, redução de informações repetitivas e abertura das relações pelos respectivos botões.',
+            },
+            {
+              titulo: 'Navegação simplificada',
+              descricao:
+                'Melhor organização das telas e padronização dos botões de navegação.',
+            },
+          ].map((item, indice, lista) => (
+            <div
+              key={item.titulo}
+              style={{
+                display: 'flex',
+                alignItems: 'flex-start',
+                gap: '10px',
+                padding: '10px 0',
+                borderBottom:
+                  indice < lista.length - 1
+                    ? '1px solid rgba(92, 62, 32, .15)'
+                    : 'none',
+              }}
+            >
+              <span
+                aria-hidden="true"
+                style={{
+                  color: '#294735',
+                  fontSize: '17px',
+                  fontWeight: 900,
+                  flexShrink: 0,
+                }}
+              >
+                ✓
+              </span>
+
+              <div style={{ minWidth: 0 }}>
+                <strong
+                  style={{
+                    display: 'block',
+                    color: '#173b2a',
+                    fontSize: '15px',
+                    lineHeight: 1.4,
+                  }}
+                >
+                  {item.titulo}
+                </strong>
+
+                <p
+                  style={{
+                    margin: '4px 0 0',
+                    fontSize: '14px',
+                    lineHeight: 1.5,
+                    color: '#4e493e',
+                  }}
+                >
+                  {item.descricao}
+                </p>
+              </div>
+            </div>
+          ))}
+        </section>
+
         {/* MANUAL DE UTILIZAÇÃO */}
 
         <ManualEstoqueAprov />
 
-        {/* VERSÃO */}
+        {/* VERSÃO DO SISTEMA */}
 
         <section
           style={{
@@ -437,9 +596,9 @@ export default function SobrePage() {
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
-              minHeight: '42px',
-              padding: '9px 18px',
-              borderRadius: '12px',
+              minHeight: '44px',
+              padding: '8px 14px',
+              borderRadius: '9px',
               background: '#5d3f25',
               border: '1px solid #765535',
               color: '#fff7e8',
@@ -454,12 +613,14 @@ export default function SobrePage() {
           </Link>
         </div>
 
+        {/* RODAPÉ */}
+
         <footer
           style={{
             marginTop: '26px',
             textAlign: 'center',
             color: '#654724',
-            fontSize: '11px',
+            fontSize: '12px',
             lineHeight: 1.6,
             fontWeight: 700,
           }}
