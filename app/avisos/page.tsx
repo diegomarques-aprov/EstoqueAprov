@@ -1,6 +1,7 @@
 
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
+import type { ReactNode } from 'react';
 import { currentUser } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import ConferenciaFLVClient from '@/components/ConferenciaFLVClient';
@@ -22,49 +23,10 @@ type Alerta = {
   locais?: string[];
 };
 
-const estiloBotao = {
-  display: 'inline-flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  width: 'auto',
-  minWidth: 0,
-  minHeight: '34px',
-  padding: '6px 12px',
-  borderRadius: '8px',
-  fontSize: '12px',
-  fontWeight: 700,
-  lineHeight: 1.4,
-  textDecoration: 'none',
-  background: '#183d2a',
-  border: '1px solid #355143',
-  color: '#eef7f1',
-  cursor: 'pointer',
-};
-
-const estiloLinha = {
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  gap: '10px',
-};
-
-function estiloCard(cor: string) {
-  return {
-    border: `1px solid ${cor}55`,
-    background: `${cor}09`,
-    padding: '13px',
-    marginBottom: '10px',
-    borderRadius: '12px',
-  };
-}
-
 function formatarQuantidade(valor: number) {
-  return Number(valor).toLocaleString(
-    'pt-BR',
-    {
-      maximumFractionDigits: 3,
-    }
-  );
+  return Number(valor).toLocaleString('pt-BR', {
+    maximumFractionDigits: 3,
+  });
 }
 
 function dataBR(data: string) {
@@ -103,13 +65,8 @@ function hojeLocalUTC() {
 }
 
 function textoValidade(dias: number) {
-  if (dias === 0) {
-    return 'Vence hoje';
-  }
-
-  if (dias === 1) {
-    return 'Vence amanhã';
-  }
+  if (dias === 0) return 'Vence hoje';
+  if (dias === 1) return 'Vence amanhã';
 
   if (dias > 1) {
     return `Vence em ${dias} dias`;
@@ -122,7 +79,7 @@ function textoValidade(dias: number) {
   return `Vencido há ${Math.abs(dias)} dias`;
 }
 
-/* BOTÃO PEQUENO DE ACESSO */
+/* BOTÃO COMPACTO */
 
 function BotaoPequeno({
   href,
@@ -134,14 +91,138 @@ function BotaoPequeno({
   return (
     <Link
       href={href}
-      style={estiloBotao}
+      className="av-botao av-botao-acao"
     >
       {texto}
     </Link>
   );
 }
 
-/* RELAÇÃO RECOLHÍVEL DE ALERTAS */
+/* QUADRO COMPACTO */
+
+function Quadro({
+  cor,
+  children,
+}: {
+  cor: string;
+  children: ReactNode;
+}) {
+  return (
+    <section
+      className="av-quadro"
+      style={{
+        borderColor: `${cor}55`,
+        background: `${cor}06`,
+      }}
+    >
+      {children}
+    </section>
+  );
+}
+
+/* QUADRO RECOLHÍVEL
+ *
+ * Somente o elemento summary,
+ * posicionado como botão, é clicável.
+ *
+ * O título e a descrição ficam
+ * fora da área clicável.
+ */
+
+function QuadroRecolhivel({
+  titulo,
+  descricao,
+  icone,
+  cor,
+  quantidade,
+  children,
+}: {
+  titulo: string;
+  descricao?: string;
+  icone?: string;
+  cor: string;
+  quantidade?: number;
+  children: ReactNode;
+}) {
+  const corAtiva =
+    quantidade === 0
+      ? '#a9b9af'
+      : cor;
+
+  return (
+    <section
+      className="av-quadro av-recolhivel"
+      style={{
+        borderColor: `${corAtiva}55`,
+        background: `${corAtiva}06`,
+      }}
+    >
+      <div className="av-cabecalho-recolhivel">
+        <div className="av-identificacao">
+          {icone && (
+            <span
+              className="av-icone"
+              style={{
+                color: corAtiva,
+              }}
+              aria-hidden="true"
+            >
+              {icone}
+            </span>
+          )}
+
+          <div className="av-textos">
+            <h2 className="av-titulo">
+              {titulo}
+            </h2>
+
+            {descricao && (
+              <p className="av-descricao">
+                {descricao}
+              </p>
+            )}
+          </div>
+        </div>
+
+        {quantidade !== undefined && (
+          <strong
+            className="av-contador"
+            style={{
+              color: corAtiva,
+            }}
+          >
+            {quantidade}
+          </strong>
+        )}
+      </div>
+
+      <details className="av-detalhes">
+        <summary
+          className="av-botao av-botao-ver"
+          style={{
+            color: corAtiva,
+            borderColor: `${corAtiva}88`,
+          }}
+          aria-label={`Abrir ou fechar ${titulo}`}
+        >
+          <span className="av-texto-ver">
+            Ver ▾
+          </span>
+
+          <span className="av-texto-fechar">
+            Fechar ▴
+          </span>
+        </summary>
+
+        <div className="av-conteudo">
+          {children}
+        </div>
+      </details>
+    </section>
+  );
+}
+
+/* RELAÇÃO DOS GÊNEROS */
 
 function PainelAlerta({
   titulo,
@@ -157,249 +238,102 @@ function PainelAlerta({
   itens: Alerta[];
 }) {
   return (
-    <section
-      className="card"
-      style={estiloCard(
-        itens.length > 0
-          ? cor
-          : '#355143'
-      )}
+    <QuadroRecolhivel
+      titulo={titulo}
+      descricao={descricao}
+      icone={icone}
+      cor={cor}
+      quantidade={itens.length}
     >
-      <details>
-        <summary
-          style={{
-            listStyle: 'none',
-            cursor: 'pointer',
-          }}
+      {itens.length === 0 && (
+        <p className="av-descricao">
+          Nenhuma ocorrência.
+        </p>
+      )}
+
+      {itens.map((item) => (
+        <article
+          key={item.id}
+          className="av-item"
         >
-          <div style={estiloLinha}>
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '9px',
-                flex: 1,
-                minWidth: 0,
-              }}
-            >
-              <span
-                style={{
-                  fontSize: '18px',
-                  color:
-                    itens.length > 0
-                      ? cor
-                      : '#a9b9af',
-                }}
-              >
-                {icone}
+          <div className="av-linha">
+            <div className="av-nome-genero">
+              <strong>
+                {item.nome}
+              </strong>
+
+              <span className="av-classe">
+                {item.classe}
               </span>
-
-              <div>
-                <strong
-                  style={{
-                    fontSize: '15px',
-                  }}
-                >
-                  {titulo}
-                </strong>
-
-                <div
-                  className="muted"
-                  style={{
-                    fontSize: '11px',
-                    marginTop: '4px',
-                  }}
-                >
-                  {descricao}
-                </div>
-              </div>
             </div>
 
-            <span
+            <strong
+              className="av-quantidade"
               style={{
-                ...estiloBotao,
-                color:
-                  itens.length > 0
-                    ? cor
-                    : '#a9b9af',
-                background: 'transparent',
-                border:
-                  itens.length > 0
-                    ? `1px solid ${cor}88`
-                    : '1px solid #355143',
-                flexShrink: 0,
+                color: cor,
               }}
             >
-              {itens.length}
-              {' · '}
-              Ver ▾
-            </span>
+              {formatarQuantidade(
+                item.quantidade
+              )}{' '}
+              {item.unidade}
+            </strong>
           </div>
-        </summary>
 
-        {/* LISTA DENTRO DO PRÓPRIO PAINEL */}
-
-        <div
-          style={{
-            marginTop: '12px',
-            borderTop:
-              '1px solid #284334',
-          }}
-        >
-          {itens.length === 0 && (
-            <p
-              className="muted"
-              style={{
-                fontSize: '12px',
-                margin: '12px 0 0',
-              }}
-            >
-              Nenhuma ocorrência.
+          {item.minimo !== undefined && (
+            <p className="av-info-item">
+              Estoque mínimo:{' '}
+              {formatarQuantidade(
+                item.minimo
+              )}{' '}
+              {item.unidade}
             </p>
           )}
 
-          {itens.map((item) => (
-            <article
-              key={item.id}
-              style={{
-                padding: '11px 0',
-                borderBottom:
-                  '1px solid #23392c',
-              }}
-            >
-              <div style={estiloLinha}>
-                <div
-                  style={{
-                    flex: 1,
-                    minWidth: 0,
-                  }}
-                >
-                  <strong
-                    style={{
-                      fontSize: '14px',
-                      overflowWrap: 'anywhere',
-                    }}
-                  >
-                    {item.nome}
-                  </strong>
+          {item.lote && (
+            <p className="av-info-item">
+              Lote: {item.lote}
+            </p>
+          )}
 
-                  <span
-                    style={{
-                      display: 'inline-block',
-                      fontSize: '10px',
-                      marginLeft: '7px',
-                      padding: '2px 5px',
-                      borderRadius: '5px',
-                      background: '#183d2a',
-                      border:
-                        '1px solid #355143',
-                    }}
-                  >
-                    {item.classe}
-                  </span>
-                </div>
+          {item.validade && (
+            <p className="av-info-item">
+              Validade:{' '}
+              {dataBR(item.validade)}
+            </p>
+          )}
 
-                <strong
-                  style={{
-                    color: cor,
-                    fontSize: '14px',
-                    whiteSpace: 'nowrap',
-                  }}
-                >
-                  {formatarQuantidade(
-                    item.quantidade
-                  )}{' '}
-                  {item.unidade}
-                </strong>
-              </div>
-
-              {item.minimo !== undefined && (
-                <div
-                  className="muted"
-                  style={{
-                    fontSize: '11px',
-                    marginTop: '5px',
-                  }}
-                >
-                  Estoque mínimo:{' '}
-                  {formatarQuantidade(
-                    item.minimo
-                  )}{' '}
-                  {item.unidade}
-                </div>
-              )}
-
-              {item.lote && (
-                <div
-                  className="muted"
-                  style={{
-                    fontSize: '12px',
-                    marginTop: '5px',
-                  }}
-                >
-                  Lote: {item.lote}
-                </div>
-              )}
-
-              {item.validade && (
-                <div
-                  className="muted"
-                  style={{
-                    fontSize: '12px',
-                    marginTop: '4px',
-                  }}
-                >
-                  Validade:{' '}
-                  {dataBR(item.validade)}
-                </div>
-              )}
-
-              {item.diasRestantes !==
-                undefined && (
-                <div
-                  style={{
-                    color: cor,
-                    fontSize: '12px',
-                    fontWeight: 700,
-                    marginTop: '4px',
-                  }}
-                >
-                  {textoValidade(
-                    item.diasRestantes
-                  )}
-                </div>
-              )}
-
-              {item.locais &&
-                item.locais.length > 0 && (
-                  <div
-                    className="muted"
-                    style={{
-                      fontSize: '11px',
-                      marginTop: '4px',
-                    }}
-                  >
-                    Local:{' '}
-                    {item.locais.join(' · ')}
-                  </div>
+          {item.diasRestantes !==
+            undefined && (
+              <p
+                className="av-info-item"
+                style={{
+                  color: cor,
+                  fontWeight: 600,
+                }}
+              >
+                {textoValidade(
+                  item.diasRestantes
                 )}
+              </p>
+            )}
 
-              {item.situacao === 'INATIVO' && (
-                <div
-                  className="muted"
-                  style={{
-                    fontSize: '11px',
-                    marginTop: '4px',
-                  }}
-                >
-                  Gênero inativo
-                </div>
-              )}
-            </article>
-          ))}
-        </div>
-      </details>
-    </section>
+          {item.locais &&
+            item.locais.length > 0 && (
+              <p className="av-info-item">
+                Local:{' '}
+                {item.locais.join(' · ')}
+              </p>
+            )}
+
+          {item.situacao === 'INATIVO' && (
+            <p className="av-info-item">
+              Gênero inativo
+            </p>
+          )}
+        </article>
+      ))}
+    </QuadroRecolhivel>
   );
 }
 
@@ -478,13 +412,11 @@ export default async function AvisosPage() {
               lte: fimAmanha,
             },
           },
-
           select: {
             totalPrevisto: true,
             efetivoPlanejamento: true,
             refeicao: true,
           },
-
           orderBy: {
             refeicao: 'asc',
           },
@@ -499,12 +431,10 @@ export default async function AvisosPage() {
             },
             fechamentoRealizadoEm: null,
           },
-
           select: {
             data: true,
             refeicao: true,
           },
-
           orderBy: [
             { data: 'asc' },
             { refeicao: 'asc' },
@@ -526,7 +456,8 @@ export default async function AvisosPage() {
       Math.round(
         genero.estoques.reduce(
           (total, estoque) =>
-            total + Number(estoque.quantidade),
+            total +
+            Number(estoque.quantidade),
           0
         ) * 1000
       ) / 1000;
@@ -757,7 +688,7 @@ export default async function AvisosPage() {
     !exibirLembreteQDAA;
 
   return (
-    <main>
+    <main className="avisos-pagina">
       <Link
         href="/inicio"
         className="back"
@@ -765,215 +696,98 @@ export default async function AvisosPage() {
         ← Início
       </Link>
 
-      <header
-        style={{
-          marginTop: '18px',
-          marginBottom: '18px',
-        }}
-      >
-        <h1
-          style={{
-            marginBottom: '5px',
-          }}
-        >
-          Painel de Avisos
-        </h1>
+      <header className="av-header">
+        <h1>Painel de Avisos</h1>
 
-        <p
-          className="muted"
-          style={{
-            margin: 0,
-            fontSize: '13px',
-          }}
-        >
+        <p className="av-descricao">
           Alertas e pendências operacionais.
         </p>
       </header>
 
-      {/* CONFERÊNCIA FLV RECOLHÍVEL */}
+      {/* CONFERÊNCIA FLV */}
 
       {podeVerEstoque && (
-        <section
-          className="card"
-          style={estiloCard('#eab308')}
+        <QuadroRecolhivel
+          titulo="Conferência diária FLV"
+          icone="🥒"
+          cor="#eab308"
         >
-          <details>
-            <summary
-              style={{
-                cursor: 'pointer',
-                listStyle: 'none',
-              }}
-            >
-              <div style={estiloLinha}>
-                <strong
-                  style={{
-                    fontSize: '15px',
-                  }}
-                >
-                  🥒 Conferência diária FLV
-                </strong>
-
-                <span style={estiloBotao}>
-                  Ver ▾
-                </span>
-              </div>
-            </summary>
-
-            <div
-              className="flv-compacto"
-              style={{
-                marginTop: '12px',
-              }}
-            >
-              <ConferenciaFLVClient />
-            </div>
-          </details>
-        </section>
+          <div className="flv-compacto">
+            <ConferenciaFLVClient />
+          </div>
+        </QuadroRecolhivel>
       )}
 
-      {/* FECHAMENTO DIÁRIO */}
+      {/* FECHAMENTOS PENDENTES */}
 
       {podeVerEfetivo &&
         diasPendentes.length > 0 && (
-          <section
-            className="card"
-            style={estiloCard('#ef4444')}
+          <QuadroRecolhivel
+            titulo="Fechamento pendente"
+            descricao="Regularize os dias anteriores."
+            icone="⚠"
+            cor="#ef4444"
+            quantidade={diasPendentes.length}
           >
-            <details>
-              <summary
-                style={{
-                  cursor: 'pointer',
-                  listStyle: 'none',
-                }}
-              >
-                <div style={estiloLinha}>
-                  <div>
-                    <strong
-                      style={{
-                        fontSize: '15px',
-                      }}
-                    >
-                      ⚠ Fechamento pendente
-                    </strong>
+            {diasPendentes.map(
+              (pendencia) => (
+                <div
+                  key={pendencia.data}
+                  className="av-item"
+                >
+                  <div className="av-linha av-flex-wrap">
+                    <div>
+                      <strong>
+                        {dataBR(
+                          pendencia.data
+                        )}
+                      </strong>
 
-                    <div
-                      className="muted"
-                      style={{
-                        fontSize: '11px',
-                        marginTop: '4px',
-                      }}
-                    >
-                      {diasPendentes.length}{' '}
-                      dia(s) pendente(s)
+                      <p className="av-descricao">
+                        {
+                          pendencia.quantidadeRefeicoes
+                        }{' '}
+                        refeição(ões)
+                      </p>
                     </div>
+
+                    <BotaoPequeno
+                      href={
+                        `/efetivo/fechamento?data=${pendencia.data}`
+                      }
+                      texto="Realizar fechamento"
+                    />
                   </div>
-
-                  <span style={estiloBotao}>
-                    Ver ▾
-                  </span>
                 </div>
-              </summary>
-
-              <div
-                style={{
-                  marginTop: '12px',
-                }}
-              >
-                {diasPendentes.map(
-                  (pendencia) => (
-                    <div
-                      key={pendencia.data}
-                      style={{
-                        ...estiloLinha,
-                        flexWrap: 'wrap',
-                        padding: '10px 0',
-                        borderTop:
-                          '1px solid #284334',
-                      }}
-                    >
-                      <div>
-                        <strong
-                          style={{
-                            fontSize: '13px',
-                          }}
-                        >
-                          {dataBR(
-                            pendencia.data
-                          )}
-                        </strong>
-
-                        <div
-                          className="muted"
-                          style={{
-                            fontSize: '11px',
-                          }}
-                        >
-                          {
-                            pendencia.quantidadeRefeicoes
-                          }{' '}
-                          refeição(ões)
-                        </div>
-                      </div>
-
-                      <BotaoPequeno
-                        href={
-                          `/efetivo/fechamento?data=${pendencia.data}`
-                        }
-                        texto="Realizar fechamento"
-                      />
-                    </div>
-                  )
-                )}
-              </div>
-            </details>
-          </section>
+              )
+            )}
+          </QuadroRecolhivel>
         )}
 
-      {/* EFETIVO DO DIA SEGUINTE */}
+      {/* EFETIVO DE AMANHÃ */}
 
       {podeVerEfetivo && (
-        <section
-          className="card"
-          style={estiloCard(
+        <Quadro
+          cor={
             efetivoAmanhaInformado
               ? '#2b8a57'
               : '#eab308'
-          )}
+          }
         >
-          <div
-            style={{
-              ...estiloLinha,
-              flexWrap: 'wrap',
-            }}
-          >
-            <div
-              style={{
-                flex: 1,
-                minWidth: '140px',
-              }}
-            >
-              <strong
-                style={{
-                  fontSize: '15px',
-                }}
-              >
+          <div className="av-linha av-flex-wrap">
+            <div className="av-textos">
+              <h2 className="av-titulo">
                 {efetivoAmanhaInformado
                   ? '✓'
                   : '⚠'}{' '}
                 Efetivo de amanhã
-              </strong>
+              </h2>
 
-              <div
-                className="muted"
-                style={{
-                  fontSize: '11px',
-                  marginTop: '4px',
-                }}
-              >
+              <p className="av-descricao">
                 {efetivoAmanhaInformado
                   ? 'Planejamento informado'
-                  : 'Efetivo ainda não informado'}
-              </div>
+                  : 'Ainda não informado'}
+              </p>
             </div>
 
             {!efetivoAmanhaInformado && (
@@ -985,13 +799,7 @@ export default async function AvisosPage() {
           </div>
 
           {!efetivoAmanhaInformado && (
-            <p
-              className="muted"
-              style={{
-                fontSize: '11px',
-                margin: '10px 0 0',
-              }}
-            >
+            <p className="av-nota">
               Informar o planejamento para
               permitir o saque dos gêneros
               antes das 15:00 do dia anterior.
@@ -999,15 +807,7 @@ export default async function AvisosPage() {
           )}
 
           {efetivoAmanhaInformado && (
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns:
-                  'repeat(3, minmax(0, 1fr))',
-                gap: '6px',
-                marginTop: '12px',
-              }}
-            >
+            <div className="av-resumo-efetivo">
               {[
                 {
                   nome: 'Refeições',
@@ -1025,56 +825,32 @@ export default async function AvisosPage() {
                     totalPlanejamentoAmanha,
                 },
               ].map((item) => (
-                <div
-                  key={item.nome}
-                  style={{
-                    textAlign: 'center',
-                    padding: '8px 4px',
-                    background: '#102018',
-                    border:
-                      '1px solid #284334',
-                    borderRadius: '8px',
-                  }}
-                >
-                  <div
-                    className="muted"
-                    style={{
-                      fontSize: '10px',
-                    }}
-                  >
+                <div key={item.nome}>
+                  <span>
                     {item.nome}
-                  </div>
+                  </span>
 
-                  <strong
-                    style={{
-                      fontSize: '16px',
-                    }}
-                  >
+                  <strong>
                     {item.valor}
                   </strong>
                 </div>
               ))}
             </div>
           )}
-        </section>
+        </Quadro>
       )}
 
       {/* ALERTAS DE ESTOQUE */}
 
       {podeVerEstoque && (
         <>
-          <h2
-            style={{
-              fontSize: '16px',
-              margin: '18px 0 10px',
-            }}
-          >
+          <h2 className="av-titulo-secao">
             Alertas de estoque — QS e QR
           </h2>
 
           <PainelAlerta
             titulo="Prestes a acabar"
-            descricao="Saldo abaixo do estoque mínimo"
+            descricao="Abaixo do estoque mínimo"
             icone="⚠"
             cor="#eab308"
             itens={prestesAcabar}
@@ -1090,7 +866,7 @@ export default async function AvisosPage() {
 
           <PainelAlerta
             titulo="Gêneros a vencer"
-            descricao="Lotes com validade em até 30 dias"
+            descricao="Validade em até 30 dias"
             icone="⌛"
             cor="#fb923c"
             itens={aVencer}
@@ -1098,7 +874,7 @@ export default async function AvisosPage() {
 
           <PainelAlerta
             titulo="Gêneros vencidos"
-            descricao="Lotes vencidos com saldo existente"
+            descricao="Lotes vencidos com saldo"
             icone="!"
             cor="#ef4444"
             itens={vencidos}
@@ -1109,40 +885,18 @@ export default async function AvisosPage() {
       {/* CARDÁPIO SEMANAL */}
 
       {exibirLembreteCardapio && (
-        <section
-          className="card"
-          style={estiloCard('#3b82f6')}
-        >
-          <div
-            style={{
-              ...estiloLinha,
-              flexWrap: 'wrap',
-            }}
-          >
-            <div
-              style={{
-                flex: 1,
-              }}
-            >
-              <strong
-                style={{
-                  fontSize: '15px',
-                }}
-              >
+        <Quadro cor="#3b82f6">
+          <div className="av-linha av-flex-wrap">
+            <div className="av-textos">
+              <h2 className="av-titulo">
                 📅 Cardápio semanal
-              </strong>
+              </h2>
 
-              <div
-                className="muted"
-                style={{
-                  fontSize: '11px',
-                  marginTop: '4px',
-                }}
-              >
+              <p className="av-descricao">
                 Hoje é sexta-feira.
                 Cadastre o cardápio da
                 próxima semana.
-              </div>
+              </p>
             </div>
 
             <BotaoPequeno
@@ -1150,46 +904,24 @@ export default async function AvisosPage() {
               texto="Cardápio"
             />
           </div>
-        </section>
+        </Quadro>
       )}
 
-      {/* LEMBRETE QDAA */}
+      {/* QDAA */}
 
       {exibirLembreteQDAA && (
-        <section
-          className="card"
-          style={estiloCard('#3b82f6')}
-        >
-          <div
-            style={{
-              ...estiloLinha,
-              flexWrap: 'wrap',
-            }}
-          >
-            <div
-              style={{
-                flex: 1,
-              }}
-            >
-              <strong
-                style={{
-                  fontSize: '15px',
-                }}
-              >
+        <Quadro cor="#3b82f6">
+          <div className="av-linha av-flex-wrap">
+            <div className="av-textos">
+              <h2 className="av-titulo">
                 📋 Lembrete QDAA
-              </strong>
+              </h2>
 
-              <div
-                className="muted"
-                style={{
-                  fontSize: '11px',
-                  marginTop: '4px',
-                }}
-              >
+              <p className="av-descricao">
                 {diaDoMes === 25
                   ? 'O QDAA deve ser realizado hoje.'
                   : `Prazo: dia 25. Faltam ${diasParaQDAA} dia(s).`}
-              </div>
+              </p>
             </div>
 
             <BotaoPequeno
@@ -1197,49 +929,333 @@ export default async function AvisosPage() {
               texto="Acessar QDAA"
             />
           </div>
-        </section>
+        </Quadro>
       )}
 
       {/* SITUAÇÃO OPERACIONAL */}
 
       {semOutrasPendencias && (
-        <section
-          className="card"
-          style={estiloCard('#2b8a57')}
-        >
+        <Quadro cor="#2b8a57">
           <strong
             style={{
               color: '#83d5a4',
-              fontSize: '14px',
+              fontSize: '15px',
             }}
           >
             ✓ Nenhuma outra pendência
             operacional.
           </strong>
-        </section>
+        </Quadro>
       )}
 
-      {/* REDUZIR BOTÕES DA CONFERÊNCIA FLV */}
+      <NavegacaoInferior />
+
+      {/* ESTILOS EXCLUSIVOS DO PAINEL */}
 
       <style>{`
-        .flv-compacto button,
-        .flv-compacto .btn,
-        .flv-compacto .linkbtn {
-          width: auto !important;
-          min-width: 0 !important;
-          min-height: 34px !important;
-          padding: 6px 12px !important;
-          font-size: 12px !important;
-          line-height: 1.4 !important;
-          border-radius: 8px !important;
+        .avisos-pagina {
+          font-size: 15px;
+          line-height: 1.45;
         }
 
-        details > summary::-webkit-details-marker {
+        .avisos-pagina .av-header {
+          margin: 16px 0;
+        }
+
+        .avisos-pagina .av-header h1 {
+          font-size: 28px;
+          line-height: 1.2;
+          margin: 0 0 5px;
+        }
+
+        .avisos-pagina .av-quadro {
+          box-sizing: border-box;
+          width: 100%;
+          border: 1px solid #284334;
+          border-radius: 10px;
+          padding: 10px 12px;
+          margin: 0 0 8px;
+          min-width: 0;
+        }
+
+        .avisos-pagina .av-recolhivel {
+          position: relative;
+        }
+
+        .avisos-pagina .av-cabecalho-recolhivel {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 8px;
+          padding-right: 86px;
+          min-height: 44px;
+          box-sizing: border-box;
+        }
+
+        .avisos-pagina .av-identificacao {
+          display: flex;
+          align-items: flex-start;
+          gap: 7px;
+          flex: 1;
+          min-width: 0;
+        }
+
+        .avisos-pagina .av-textos {
+          flex: 1;
+          min-width: 0;
+          overflow-wrap: anywhere;
+        }
+
+        .avisos-pagina .av-icone {
+          font-size: 17px;
+          flex-shrink: 0;
+          line-height: 1.4;
+        }
+
+        .avisos-pagina .av-titulo {
+          font-size: 17px;
+          line-height: 1.3;
+          font-weight: 700;
+          margin: 0;
+          overflow-wrap: anywhere;
+        }
+
+        .avisos-pagina .av-descricao {
+          color: #b9c9bf;
+          font-size: 14px;
+          line-height: 1.4;
+          margin: 3px 0 0;
+          overflow-wrap: anywhere;
+        }
+
+        .avisos-pagina .av-contador {
+          font-size: 20px;
+          font-weight: 700;
+          flex-shrink: 0;
+          font-variant-numeric: tabular-nums;
+        }
+
+        .avisos-pagina .av-botao {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          width: auto;
+          min-width: 0;
+          min-height: 44px;
+          box-sizing: border-box;
+          padding: 6px 10px;
+          margin: 0;
+          border: 1px solid #355143;
+          border-radius: 7px;
+          font-size: 14px;
+          font-weight: 600;
+          line-height: 1.3;
+          text-decoration: none;
+          cursor: pointer;
+          touch-action: manipulation;
+          white-space: nowrap;
+          flex-shrink: 0;
+        }
+
+        .avisos-pagina .av-botao-acao {
+          background: #183d2a;
+          color: #eef7f1;
+        }
+
+        .avisos-pagina .av-botao-ver {
+          position: absolute;
+          top: 10px;
+          right: 12px;
+          min-width: 66px;
+          background: transparent;
+          list-style: none;
+        }
+
+        .avisos-pagina summary.av-botao-ver::-webkit-details-marker {
           display: none;
         }
-      `}</style>
 
-      <NavegacaoInferior />
+        .avisos-pagina summary.av-botao-ver::marker {
+          content: '';
+        }
+
+        .avisos-pagina .av-botao:focus-visible {
+          outline: 2px solid #a8d9b9;
+          outline-offset: 3px;
+        }
+
+        .avisos-pagina .av-texto-fechar {
+          display: none;
+        }
+
+        .avisos-pagina details[open] > summary .av-texto-ver {
+          display: none;
+        }
+
+        .avisos-pagina details[open] > summary .av-texto-fechar {
+          display: inline;
+        }
+
+        .avisos-pagina .av-conteudo {
+          border-top: 1px solid #284334;
+          padding-top: 8px;
+          margin-top: 8px;
+          font-size: 15px;
+          line-height: 1.45;
+          overflow-wrap: anywhere;
+        }
+
+        .avisos-pagina .av-item {
+          padding: 8px 0;
+          border-bottom: 1px solid #23392c;
+        }
+
+        .avisos-pagina .av-item:last-child {
+          border-bottom: 0;
+          padding-bottom: 2px;
+        }
+
+        .avisos-pagina .av-linha {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 10px;
+        }
+
+        .avisos-pagina .av-flex-wrap {
+          flex-wrap: wrap;
+        }
+
+        .avisos-pagina .av-nome-genero {
+          flex: 1;
+          min-width: 0;
+          font-size: 15px;
+          overflow-wrap: anywhere;
+        }
+
+        .avisos-pagina .av-classe {
+          display: inline-block;
+          font-size: 12px;
+          margin-left: 6px;
+          padding: 1px 5px;
+          border-radius: 4px;
+          border: 1px solid #355143;
+          background: #183d2a;
+        }
+
+        .avisos-pagina .av-quantidade {
+          font-size: 16px;
+          white-space: nowrap;
+          flex-shrink: 0;
+        }
+
+        .avisos-pagina .av-info-item {
+          font-size: 14px;
+          color: #b9c9bf;
+          line-height: 1.4;
+          margin: 3px 0 0;
+        }
+
+        .avisos-pagina .av-nota {
+          font-size: 14px;
+          line-height: 1.4;
+          color: #b9c9bf;
+          margin: 7px 0 0;
+        }
+
+        .avisos-pagina .av-titulo-secao {
+          font-size: 18px;
+          line-height: 1.3;
+          margin: 16px 0 9px;
+        }
+
+        .avisos-pagina .av-resumo-efetivo {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 6px;
+          margin-top: 10px;
+          border-top: 1px solid #284334;
+          padding-top: 8px;
+        }
+
+        .avisos-pagina .av-resumo-efetivo > div {
+          text-align: center;
+          padding: 4px 2px;
+        }
+
+        .avisos-pagina .av-resumo-efetivo span {
+          display: block;
+          font-size: 13px;
+          color: #b9c9bf;
+        }
+
+        .avisos-pagina .av-resumo-efetivo strong {
+          display: block;
+          font-size: 18px;
+          margin-top: 2px;
+        }
+
+        .avisos-pagina .flv-compacto button,
+        .avisos-pagina .flv-compacto .btn,
+        .avisos-pagina .flv-compacto .linkbtn {
+          width: auto !important;
+          min-width: 0 !important;
+          min-height: 44px !important;
+          padding: 6px 10px !important;
+          font-size: 14px !important;
+          line-height: 1.4 !important;
+          border-radius: 7px !important;
+        }
+
+        .avisos-pagina .flv-compacto textarea {
+          font-size: 16px !important;
+          line-height: 1.45 !important;
+          min-height: 72px !important;
+          resize: vertical;
+          box-sizing: border-box;
+        }
+
+        @media (max-width: 600px) {
+          .avisos-pagina .av-header h1 {
+            font-size: 25px;
+          }
+
+          .avisos-pagina .av-quadro {
+            padding: 9px 10px;
+            margin-bottom: 8px;
+          }
+
+          .avisos-pagina .av-botao-ver {
+            top: 9px;
+            right: 10px;
+          }
+
+          .avisos-pagina .av-titulo {
+            font-size: 16px;
+          }
+
+          .avisos-pagina .av-contador {
+            font-size: 19px;
+          }
+
+          .avisos-pagina .av-cabecalho-recolhivel {
+            gap: 6px;
+            padding-right: 83px;
+          }
+
+          .avisos-pagina .av-identificacao {
+            gap: 5px;
+          }
+
+          .avisos-pagina .av-descricao {
+            font-size: 14px;
+          }
+
+          .avisos-pagina .av-titulo-secao {
+            font-size: 17px;
+          }
+        }
+      `}</style>
     </main>
   );
 }
