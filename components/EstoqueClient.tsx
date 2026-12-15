@@ -1,3 +1,4 @@
+
 'use client';
 
 import {
@@ -46,7 +47,7 @@ type Estoque = {
   id: string;
   quantidade: number;
   genero: Genero;
-  local: Local;
+  local: Local | null;
   lote: Lote | null;
 };
 
@@ -166,7 +167,7 @@ export default function EstoqueClient() {
 
       try {
         const resposta = await fetch(
-          `/api/estoque?classe=${classe}`,
+          `/api/estoque?classe=${classe}&consultaCompleta=true`,
           {
             cache: 'no-store',
           }
@@ -375,13 +376,12 @@ export default function EstoqueClient() {
             </div>
 
             <strong>
-              Nenhum saldo registrado
+              Nenhum gênero cadastrado
             </strong>
 
             <p className="muted">
-              Não existem gêneros com
-              saldo disponível nesta
-              classe.
+              Não existem gêneros
+              cadastrados nesta classe.
             </p>
           </div>
         )}
@@ -612,7 +612,8 @@ export default function EstoqueClient() {
                         </div>
                       </div>
 
-                      {/* GÊNEROS - SOMENTE TOTAL ATUAL */}
+                      {/* TODOS OS GÊNEROS CADASTRADOS */}
+                      {/* ATIVOS, INATIVOS E SALDO ZERO */}
 
                       {generosOrdenados.map(
                         (genero) => {
@@ -672,9 +673,9 @@ export default function EstoqueClient() {
                                 <strong
                                   style={{
                                     fontSize:
-                                      '17px',
+                                        '17px',
                                     whiteSpace:
-                                      'nowrap',
+                                        'nowrap',
                                   }}
                                 >
                                   {formatarQuantidade(
