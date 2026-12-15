@@ -1,8 +1,10 @@
+
 'use client';
 
 import {
   useEffect,
   useState,
+  type CSSProperties,
 } from 'react';
 
 type UsuarioConferencia = {
@@ -20,49 +22,66 @@ type Conferencia = {
   usuario: UsuarioConferencia;
 };
 
+const estiloTexto: CSSProperties = {
+  fontSize: '15px',
+  lineHeight: 1.5,
+  margin: '5px 0',
+  overflowWrap: 'anywhere',
+};
+
+const estiloBotao: CSSProperties = {
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  width: 'auto',
+  minWidth: 0,
+  maxWidth: '100%',
+  minHeight: '44px',
+  padding: '8px 12px',
+  marginTop: '10px',
+  borderRadius: '8px',
+  border: '1px solid #355143',
+  background: '#183d2a',
+  color: '#eef7f1',
+  fontSize: '14px',
+  fontWeight: 600,
+  lineHeight: 1.4,
+  cursor: 'pointer',
+  touchAction: 'manipulation',
+};
+
 export default function ConferenciaFLVClient() {
-  const [
-    carregando,
-    setCarregando,
-  ] = useState(true);
+  const [carregando, setCarregando] =
+    useState(true);
 
-  const [
-    salvando,
-    setSalvando,
-  ] = useState(false);
+  const [salvando, setSalvando] =
+    useState(false);
 
-  const [
-    conferencia,
-    setConferencia,
-  ] = useState<Conferencia | null>(
-    null
-  );
+  const [conferencia, setConferencia] =
+    useState<Conferencia | null>(null);
 
-  const [
-    observacao,
-    setObservacao,
-  ] = useState('');
+  const [observacao, setObservacao] =
+    useState('');
 
-  const [
-    mensagem,
-    setMensagem,
-  ] = useState('');
+  const [mensagem, setMensagem] =
+    useState('');
 
   const [erro, setErro] =
     useState('');
+
+  /* CONSULTAR CONFERÊNCIA */
 
   async function carregar() {
     setCarregando(true);
     setErro('');
 
     try {
-      const resposta =
-        await fetch(
-          '/api/flv/conferencia',
-          {
-            cache: 'no-store',
-          }
-        );
+      const resposta = await fetch(
+        '/api/flv/conferencia',
+        {
+          cache: 'no-store',
+        }
+      );
 
       const dados =
         await resposta.json();
@@ -77,8 +96,7 @@ export default function ConferenciaFLVClient() {
       }
 
       setConferencia(
-        dados.conferencia ||
-          null
+        dados.conferencia || null
       );
     } catch {
       setErro(
@@ -93,30 +111,53 @@ export default function ConferenciaFLVClient() {
     carregar();
   }, []);
 
+  /* OCULTAR MENSAGEM DE SUCESSO */
+
+  useEffect(() => {
+    if (!mensagem) {
+      return;
+    }
+
+    const temporizador = setTimeout(
+      () => {
+        setMensagem('');
+      },
+      4000
+    );
+
+    return () => {
+      clearTimeout(temporizador);
+    };
+  }, [mensagem]);
+
+  /* REGISTRAR CONFERÊNCIA */
+
   async function confirmar() {
+    if (salvando || conferencia || carregando) {
+      return;
+    }
+
     setSalvando(true);
     setErro('');
     setMensagem('');
 
     try {
-      const resposta =
-        await fetch(
-          '/api/flv/conferencia',
-          {
-            method: 'POST',
+      const resposta = await fetch(
+        '/api/flv/conferencia',
+        {
+          method: 'POST',
 
-            headers: {
-              'content-type':
-                'application/json',
-            },
+          headers: {
+            'content-type':
+              'application/json',
+          },
 
-            body: JSON.stringify({
-              observacao:
-                observacao.trim() ||
-                null,
-            }),
-          }
-        );
+          body: JSON.stringify({
+            observacao:
+              observacao.trim() || null,
+          }),
+        }
+      );
 
       const dados =
         await resposta.json();
@@ -149,535 +190,305 @@ export default function ConferenciaFLVClient() {
     }
   }
 
+  /* CARREGAMENTO */
+
   if (carregando) {
     return (
-      <section
-        className="card"
+      <div
+        role="status"
         style={{
-          border:
-            '1px solid rgba(245,158,11,.45)',
-          background:
-            'rgba(245,158,11,.06)',
+          padding: '4px 0',
+          fontSize: '15px',
+          color: '#b9c9bf',
+          lineHeight: 1.5,
         }}
       >
-        <div
-          style={{
-            display: 'flex',
-            alignItems:
-              'flex-start',
-            gap: '10px',
-          }}
-        >
-          <div
-            style={{
-              width: '38px',
-              height: '38px',
-              flexShrink: 0,
-              display: 'flex',
-              alignItems:
-                'center',
-              justifyContent:
-                'center',
-              borderRadius:
-                '11px',
-              background:
-                'rgba(245,158,11,.10)',
-              border:
-                '1px solid rgba(245,158,11,.3)',
-              fontSize: '18px',
-            }}
-          >
-            🥬
-          </div>
-
-          <div>
-            <strong
-              style={{
-                fontSize: '15px',
-              }}
-            >
-              Conferência diária FLV
-            </strong>
-
-            <div
-              className="muted"
-              style={{
-                marginTop: '4px',
-                fontSize: '11px',
-              }}
-            >
-              Verificando a
-              conferência de hoje...
-            </div>
-          </div>
-        </div>
-      </section>
+        Consultando conferência de hoje...
+      </div>
     );
   }
+
+  /* ERRO NA CONSULTA INICIAL */
+
+  if (erro && !conferencia && !salvando) {
+    return (
+      <div
+        style={{
+          padding: '4px 0',
+        }}
+      >
+        <p
+          role="alert"
+          style={{
+            ...estiloTexto,
+            color: '#fca5a5',
+          }}
+        >
+          {erro}
+        </p>
+
+        <button
+          type="button"
+          onClick={carregar}
+          style={estiloBotao}
+        >
+          Tentar novamente
+        </button>
+      </div>
+    );
+  }
+
+  /* CONFERÊNCIA REALIZADA */
 
   if (conferencia) {
-    const identificacao =
-      [
-        conferencia.usuario
-          .postoGraduacao,
-        conferencia.usuario.nome,
-      ]
-        .filter(Boolean)
-        .join(' ');
+    const identificacao = [
+      conferencia.usuario.postoGraduacao,
+      conferencia.usuario.nome,
+    ]
+      .filter(Boolean)
+      .join(' ');
 
     return (
-      <section
-        className="card"
-        style={{
-          border:
-            '1px solid rgba(43,138,87,.55)',
-          background:
-            'rgba(43,138,87,.07)',
-        }}
-      >
-        <div
-          style={{
-            display: 'flex',
-            alignItems:
-              'flex-start',
-            gap: '10px',
-            marginBottom: '13px',
-          }}
-        >
-          <div
-            style={{
-              width: '38px',
-              height: '38px',
-              flexShrink: 0,
-              display: 'flex',
-              alignItems:
-                'center',
-              justifyContent:
-                'center',
-              borderRadius:
-                '11px',
-              background:
-                'rgba(43,138,87,.12)',
-              border:
-                '1px solid rgba(43,138,87,.35)',
-              fontSize: '18px',
-            }}
-          >
-            ✓
-          </div>
-
-          <div>
-            <strong
-              style={{
-                display: 'block',
-                fontSize: '15px',
-              }}
-            >
-              Conferência FLV
-              realizada
-            </strong>
-
-            <span
-              className="muted"
-              style={{
-                display: 'block',
-                marginTop: '4px',
-                fontSize: '11px',
-                lineHeight: 1.45,
-              }}
-            >
-              Os gêneros FLV já
-              foram conferidos hoje.
-            </span>
-          </div>
-        </div>
-
-        <div
-          style={{
-            display: 'grid',
-            gap: '8px',
-          }}
-        >
-          <div
-            style={{
-              padding: '11px',
-              borderRadius: '10px',
-              background: '#102018',
-              border:
-                '1px solid #284334',
-            }}
-          >
-            <div
-              className="muted"
-              style={{
-                fontSize: '9px',
-                marginBottom: '3px',
-              }}
-            >
-              CONFERIDO POR
-            </div>
-
-            <strong
-              style={{
-                fontSize: '12px',
-                lineHeight: 1.4,
-              }}
-            >
-              {identificacao}
-            </strong>
-          </div>
-
-          {conferencia.usuario
-            .funcao && (
-            <div
-              style={{
-                padding: '11px',
-                borderRadius:
-                  '10px',
-                background:
-                  '#102018',
-                border:
-                  '1px solid #284334',
-              }}
-            >
-              <div
-                className="muted"
-                style={{
-                  fontSize: '9px',
-                  marginBottom:
-                    '3px',
-                }}
-              >
-                FUNÇÃO
-              </div>
-
-              <strong
-                style={{
-                  fontSize: '12px',
-                  lineHeight: 1.4,
-                }}
-              >
-                {
-                  conferencia.usuario
-                    .funcao
-                }
-              </strong>
-            </div>
-          )}
-        </div>
-
-        {conferencia.observacao && (
-          <div
-            style={{
-              marginTop: '10px',
-              padding: '11px',
-              borderRadius: '10px',
-              background:
-                '#0c1811',
-              border:
-                '1px solid #284334',
-            }}
-          >
-            <div
-              className="muted"
-              style={{
-                fontSize: '9px',
-                marginBottom: '5px',
-              }}
-            >
-              OBSERVAÇÃO
-            </div>
-
-            <p
-              style={{
-                margin: 0,
-                fontSize: '12px',
-                lineHeight: 1.5,
-                whiteSpace:
-                  'pre-wrap',
-              }}
-            >
-              {
-                conferencia.observacao
-              }
-            </p>
-          </div>
-        )}
-
-        {mensagem && (
-          <div
-            role="status"
-            style={{
-              marginTop: '11px',
-              padding: '10px',
-              borderRadius: '10px',
-              background:
-                'rgba(43,138,87,.10)',
-              border:
-                '1px solid rgba(43,138,87,.35)',
-              fontSize: '11px',
-              lineHeight: 1.4,
-            }}
-          >
-            <strong>
-              ✓ {mensagem}
-            </strong>
-          </div>
-        )}
-      </section>
-    );
-  }
-
-  return (
-    <section
-      className="card"
-      style={{
-        border:
-          '1px solid rgba(245,158,11,.55)',
-        background:
-          'rgba(245,158,11,.07)',
-      }}
-    >
       <div
         style={{
-          display: 'flex',
-          alignItems:
-            'flex-start',
-          gap: '10px',
-          marginBottom: '13px',
-        }}
-      >
-        <div
-          style={{
-            width: '38px',
-            height: '38px',
-            flexShrink: 0,
-            display: 'flex',
-            alignItems:
-              'center',
-            justifyContent:
-              'center',
-            borderRadius: '11px',
-            background:
-              'rgba(245,158,11,.10)',
-            border:
-              '1px solid rgba(245,158,11,.3)',
-            fontSize: '18px',
-          }}
-        >
-          🥬
-        </div>
-
-        <div>
-          <strong
-            style={{
-              display: 'block',
-              fontSize: '15px',
-            }}
-          >
-            Conferência diária FLV
-          </strong>
-
-          <span
-            style={{
-              display: 'block',
-              marginTop: '4px',
-              fontSize: '11px',
-              lineHeight: 1.45,
-            }}
-          >
-            A conferência dos
-            gêneros FLV ainda não
-            foi registrada hoje.
-          </span>
-        </div>
-      </div>
-
-      <div
-        style={{
-          padding: '12px',
-          borderRadius: '11px',
-          background: '#102018',
-          border:
-            '1px solid #284334',
-          marginBottom: '14px',
-        }}
-      >
-        <div
-          style={{
-            display: 'flex',
-            gap: '9px',
-            alignItems:
-              'flex-start',
-          }}
-        >
-          <span
-            style={{
-              fontSize: '16px',
-            }}
-          >
-            ❄
-          </span>
-
-          <div>
-            <strong
-              style={{
-                display: 'block',
-                fontSize: '11px',
-                marginBottom: '4px',
-              }}
-            >
-              Câmara de Resfriamento
-            </strong>
-
-            <span
-              className="muted"
-              style={{
-                display: 'block',
-                fontSize: '10px',
-                lineHeight: 1.5,
-              }}
-            >
-              Verifique fisicamente
-              frutas, legumes e
-              verduras, observando
-              quantidade disponível,
-              conservação, qualidade
-              e condições para
-              consumo.
-            </span>
-          </div>
-        </div>
-      </div>
-
-      <div
-        style={{
-          padding: '11px',
-          borderRadius: '10px',
-          background:
-            'rgba(245,158,11,.05)',
-          border:
-            '1px solid rgba(245,158,11,.25)',
-          marginBottom: '14px',
+          padding: '2px 0',
+          fontSize: '15px',
+          lineHeight: 1.5,
         }}
       >
         <strong
           style={{
             display: 'block',
-            fontSize: '11px',
-            marginBottom: '4px',
+            fontSize: '17px',
+            color: '#83d5a4',
+            lineHeight: 1.4,
+            marginBottom: '8px',
           }}
         >
-          Prioridade de consumo
+          ✓ Conferência realizada hoje
         </strong>
 
-        <span
-          className="muted"
-          style={{
-            display: 'block',
-            fontSize: '10px',
-            lineHeight: 1.5,
-          }}
-        >
-          Caso algum FLV apresente
-          amadurecimento avançado ou
-          condição que exija consumo
-          prioritário, registre a
-          informação abaixo.
-        </span>
-      </div>
+        {/* RESPONSÁVEL */}
 
-      <label
+        <p style={estiloTexto}>
+          <strong>
+            Conferido por:
+          </strong>{' '}
+
+          {identificacao}
+        </p>
+
+        {/* FUNÇÃO */}
+
+        {conferencia.usuario.funcao && (
+          <p style={estiloTexto}>
+            <strong>
+              Função:
+            </strong>{' '}
+
+            {conferencia.usuario.funcao}
+          </p>
+        )}
+
+        {/* OBSERVAÇÃO */}
+
+        {conferencia.observacao && (
+          <div
+            style={{
+              borderTop:
+                '1px solid #284334',
+              paddingTop: '8px',
+              marginTop: '9px',
+            }}
+          >
+            <strong
+              style={{
+                fontSize: '15px',
+              }}
+            >
+              Observação:
+            </strong>
+
+            <p
+              style={{
+                ...estiloTexto,
+                whiteSpace: 'pre-wrap',
+                marginTop: '4px',
+                marginBottom: 0,
+              }}
+            >
+              {conferencia.observacao}
+            </p>
+          </div>
+        )}
+
+        {/* SUCESSO TEMPORÁRIO */}
+
+        {mensagem && (
+          <p
+            role="status"
+            style={{
+              fontSize: '14px',
+              fontWeight: 600,
+              color: '#83d5a4',
+              lineHeight: 1.4,
+              margin: '9px 0 0',
+            }}
+          >
+            ✓ {mensagem}
+          </p>
+        )}
+      </div>
+    );
+  }
+
+  /* CONFERÊNCIA PENDENTE */
+
+  return (
+    <div
+      style={{
+        padding: '2px 0',
+        fontSize: '15px',
+        lineHeight: 1.5,
+      }}
+    >
+      <strong
         style={{
           display: 'block',
-          fontWeight: 700,
-          fontSize: '12px',
+          fontSize: '17px',
+          color: '#fbbf24',
+          lineHeight: 1.4,
+          marginBottom: '8px',
         }}
       >
-        Observação da conferência{' '}
+        ⚠ Conferência pendente
+      </strong>
+
+      <p style={estiloTexto}>
+        <strong>
+          Câmara de Resfriamento:
+        </strong>{' '}
+
+        Verifique a quantidade,
+        conservação e qualidade
+        das frutas, legumes e verduras.
+      </p>
+
+      <p
+        style={{
+          ...estiloTexto,
+          color: '#e5d5a5',
+          marginTop: '8px',
+        }}
+      >
+        <strong>
+          Prioridade de consumo:
+        </strong>{' '}
+
+        Registre os gêneros que
+        precisam ser consumidos
+        prioritariamente.
+      </p>
+
+      {/* CAMPO DE OBSERVAÇÃO */}
+
+      <label
+        htmlFor="observacao-flv"
+        style={{
+          display: 'block',
+          fontSize: '15px',
+          fontWeight: 600,
+          marginTop: '12px',
+          marginBottom: '5px',
+        }}
+      >
+        Observação{' '}
+
         <span
-          className="muted"
           style={{
+            fontSize: '14px',
             fontWeight: 400,
+            color: '#b9c9bf',
           }}
         >
           (opcional)
         </span>
-
-        <textarea
-          value={observacao}
-          maxLength={500}
-          onChange={(event) =>
-            setObservacao(
-              event.target.value
-            )
-          }
-          placeholder="Ex.: tomate com amadurecimento avançado; priorizar consumo."
-          style={{
-            width: '100%',
-            minHeight: '110px',
-            boxSizing:
-              'border-box',
-            marginTop: '7px',
-            padding: '13px',
-            borderRadius: '11px',
-            border:
-              '1px solid #315846',
-            background: '#071a12',
-            color: '#f8fafc',
-            fontSize: '16px',
-            lineHeight: 1.5,
-            resize: 'vertical',
-          }}
-        />
       </label>
 
-      <div
-        className="muted"
+      <textarea
+        id="observacao-flv"
+        value={observacao}
+        maxLength={500}
+        rows={3}
+        disabled={salvando}
+        onChange={(event) =>
+          setObservacao(
+            event.target.value
+          )
+        }
+        placeholder="Ex.: priorizar consumo dos tomates maduros."
         style={{
-          marginTop: '5px',
+          display: 'block',
+          width: '100%',
+          minHeight: '76px',
+          boxSizing: 'border-box',
+          padding: '9px 10px',
+          margin: 0,
+          borderRadius: '8px',
+          border: '1px solid #315846',
+          background: '#071a12',
+          color: '#f8fafc',
+          fontSize: '16px',
+          lineHeight: 1.45,
+          resize: 'vertical',
+        }}
+      />
+
+      <div
+        style={{
           textAlign: 'right',
-          fontSize: '10px',
+          fontSize: '12px',
+          color: '#b9c9bf',
+          marginTop: '4px',
         }}
       >
         {observacao.length}/500
       </div>
 
+      {/* MENSAGEM DE ERRO */}
+
       {erro && (
-        <div
+        <p
           role="alert"
           style={{
-            marginTop: '12px',
-            padding: '11px',
-            borderRadius: '10px',
-            background:
-              'rgba(239,68,68,.07)',
-            border:
-              '1px solid rgba(239,68,68,.5)',
-            color: '#ef4444',
-            fontSize: '11px',
+            fontSize: '14px',
+            color: '#fca5a5',
             lineHeight: 1.45,
+            margin: '8px 0 0',
           }}
         >
           {erro}
-        </div>
+        </p>
       )}
+
+      {/* BOTÃO COMPACTO */}
 
       <button
         type="button"
-        className="btn"
         disabled={salvando}
         onClick={confirmar}
         style={{
-          width: '100%',
-          minHeight: '46px',
-          marginTop: '14px',
+          ...estiloBotao,
+          opacity: salvando ? 0.65 : 1,
+          cursor: salvando
+            ? 'not-allowed'
+            : 'pointer',
         }}
       >
         {salvando
           ? 'Registrando...'
-          : 'Confirmar conferência FLV'}
+          : '✓ Confirmar conferência FLV'}
       </button>
-    </section>
+    </div>
   );
 }
