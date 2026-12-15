@@ -1949,8 +1949,7 @@ export default function ManualEstoqueAprov() {
 
       <div
         style={{
-          marginTop: '15px
-          paddingTop: '13px',
+          marginTop: '15px',
           borderTop: '1px solid rgba(92, 62, 32, .14)',
           textAlign: 'center',
           color: '#79562f',
