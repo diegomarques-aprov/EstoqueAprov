@@ -1,4 +1,3 @@
-
 import { prisma } from '@/lib/prisma';
 import { requireOperacaoEstoque } from '@/lib/guard';
 
@@ -166,7 +165,7 @@ export async function GET(req: Request) {
         }
       }
 
-      /* ALERTAS DE VALIDADE */
+      /* CONSULTA COMPLETA DE VALIDADES */
 
       for (const estoque of genero.estoques) {
         const saldo = Number(
@@ -174,8 +173,8 @@ export async function GET(req: Request) {
         );
 
         /*
-         * Não gerar alerta para lotes
-         * que já foram totalmente consumidos.
+         * Não apresentar lotes que já
+         * foram totalmente consumidos.
          */
 
         if (saldo <= 0) {
@@ -184,6 +183,11 @@ export async function GET(req: Request) {
 
         const lote = estoque.lote;
 
+        /*
+         * Somente lotes que possuem
+         * data de validade cadastrada.
+         */
+
         if (!lote || !lote.validade) {
           continue;
         }
@@ -191,6 +195,12 @@ export async function GET(req: Request) {
         const validade = new Date(
           lote.validade
         );
+
+        if (
+          Number.isNaN(validade.getTime())
+        ) {
+          continue;
+        }
 
         const diaValidade = Date.UTC(
           validade.getUTCFullYear(),
@@ -202,9 +212,14 @@ export async function GET(req: Request) {
           (diaValidade - hoje) / 86400000
         );
 
-        if (diasRestantes > limiteDias) {
-          continue;
-        }
+        /*
+         * Incluir todas as datas de validade,
+         * independentemente da quantidade
+         * de dias restantes.
+         *
+         * A separação dos alertas de 30 dias
+         * será realizada posteriormente.
+         */
 
         /*
          * Agrupar o mesmo lote quando
@@ -254,33 +269,57 @@ export async function GET(req: Request) {
       }
     }
 
-    /* SEPARAÇÃO POR VALIDADE */
+    /* RELAÇÃO COMPLETA DE VALIDADES */
 
     const lotes = Array.from(
       mapaLotes.values()
     );
 
-    const aVencer = lotes
-      .filter(
-        (item) =>
-          item.diasRestantes >= 0 &&
-          item.diasRestantes <= limiteDias
-      )
-      .sort(
-        (a, b) =>
-          a.diasRestantes -
-          b.diasRestantes
-      );
+    /*
+     * Organizar pela validade mais próxima.
+     *
+     * Em caso de datas iguais, organizar
+     * alfabeticamente pelo nome do gênero.
+     */
 
-    const vencidos = lotes
-      .filter(
-        (item) =>
-          item.diasRestantes < 0
-      )
-      .sort(
-        (a, b) =>
+    const todasValidades = [...lotes].sort(
+      (a, b) => {
+        const diferenca =
           a.diasRestantes -
-          b.diasRestantes
+          b.diasRestantes;
+
+        if (diferenca !== 0) {
+          return diferenca;
+        }
+
+        return a.nome.localeCompare(
+          b.nome,
+          'pt-BR'
+        );
+      }
+    );
+
+    /* GÊNEROS A VENCER */
+
+    const aVencer = todasValidades.filter(
+      (item) =>
+        item.diasRestantes >= 0 &&
+        item.diasRestantes <= limiteDias
+    );
+
+    /* GÊNEROS VENCIDOS */
+
+    const vencidos = todasValidades.filter(
+      (item) =>
+        item.diasRestantes < 0
+    );
+
+    /* GÊNEROS COM VALIDADE ACIMA DE 30 DIAS */
+
+    const dentroDaValidade =
+      todasValidades.filter(
+        (item) =>
+          item.diasRestantes > limiteDias
       );
 
     /* ORDENAÇÃO ALFABÉTICA */
@@ -325,12 +364,26 @@ export async function GET(req: Request) {
 
           vencidos:
             vencidos.length,
+
+          todasValidades:
+            todasValidades.length,
+
+          dentroDaValidade:
+            dentroDaValidade.length,
         },
 
         prestesAcabar,
         zerados,
         aVencer,
         vencidos,
+
+        /*
+         * Novas informações para a
+         * consulta completa de validades.
+         */
+
+        todasValidades,
+        dentroDaValidade,
       },
 
       {
