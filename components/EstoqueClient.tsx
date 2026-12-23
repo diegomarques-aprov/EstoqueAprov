@@ -1,4 +1,3 @@
-
 'use client';
 
 import {
@@ -66,6 +65,12 @@ type AlertaValidade = {
   locais: string[];
 };
 
+type TipoAlerta =
+  | 'prestesAcabar'
+  | 'zerados'
+  | 'aVencer'
+  | 'vencidos';
+
 type Alertas = {
   resumo: {
     prestesAcabar: number;
@@ -73,23 +78,25 @@ type Alertas = {
     aVencer: number;
     vencidos: number;
   };
+
   prestesAcabar: AlertaQuantidade[];
   zerados: AlertaQuantidade[];
   aVencer: AlertaValidade[];
   vencidos: AlertaValidade[];
+  todasValidades: AlertaValidade[];
 };
-
-type TipoAlerta =
-  | 'prestesAcabar'
-  | 'zerados'
-  | 'aVencer'
-  | 'vencidos';
 
 type Agrupamento = {
   id: string;
   nome: string;
   itens: Estoque[];
 };
+
+type FiltroValidade =
+  | 'todos'
+  | 'vencidos'
+  | 'aVencer'
+  | 'validos';
 
 const alertasVazios: Alertas = {
   resumo: {
@@ -98,10 +105,12 @@ const alertasVazios: Alertas = {
     aVencer: 0,
     vencidos: 0,
   },
+
   prestesAcabar: [],
   zerados: [],
   aVencer: [],
   vencidos: [],
+  todasValidades: [],
 };
 
 const opcoesAlertas: {
@@ -189,6 +198,17 @@ const estiloInformacao: CSSProperties = {
   overflowWrap: 'anywhere',
 };
 
+const estiloBusca: CSSProperties = {
+  flex: 1,
+  width: '100%',
+  minWidth: 0,
+  minHeight: '44px',
+  margin: 0,
+  padding: '8px 10px',
+  fontSize: '16px',
+  boxSizing: 'border-box',
+};
+
 function formatarQuantidade(valor: number) {
   return Number(valor).toLocaleString(
     'pt-BR',
@@ -211,8 +231,13 @@ function formatarData(valor: string) {
 }
 
 function textoValidade(dias: number) {
-  if (dias === 0) return 'Vence hoje';
-  if (dias === 1) return 'Vence amanhã';
+  if (dias === 0) {
+    return 'Vence hoje';
+  }
+
+  if (dias === 1) {
+    return 'Vence amanhã';
+  }
 
   if (dias > 1) {
     return `Vence em ${dias} dias`;
@@ -223,6 +248,18 @@ function textoValidade(dias: number) {
   }
 
   return `Vencido há ${Math.abs(dias)} dias`;
+}
+
+function corValidade(dias: number) {
+  if (dias < 0) {
+    return '#f87171';
+  }
+
+  if (dias <= 30) {
+    return '#eab308';
+  }
+
+  return '#83d5a4';
 }
 
 function somarPorUnidade(itens: Estoque[]) {
@@ -256,8 +293,11 @@ function ordenarAgrupamentos(
   itens: Agrupamento[]
 ) {
   return itens.sort((a, b) => {
-    const aSem = a.id.startsWith('sem-');
-    const bSem = b.id.startsWith('sem-');
+    const aSem =
+      a.id.startsWith('sem-');
+
+    const bSem =
+      b.id.startsWith('sem-');
 
     if (aSem && !bSem) return 1;
     if (bSem && !aSem) return -1;
@@ -327,6 +367,15 @@ export default function EstoqueClient() {
 
   const [alertaAberto, setAlertaAberto] =
     useState<TipoAlerta | null>(null);
+
+  const [validadesAbertas, setValidadesAbertas] =
+    useState(false);
+
+  const [buscaValidade, setBuscaValidade] =
+    useState('');
+
+  const [filtroValidade, setFiltroValidade] =
+    useState<FiltroValidade>('todos');
 
   const [gruposAbertos, setGruposAbertos] =
     useState<string[]>([]);
@@ -413,10 +462,11 @@ export default function EstoqueClient() {
               !Array.isArray(dados.prestesAcabar) ||
               !Array.isArray(dados.zerados) ||
               !Array.isArray(dados.aVencer) ||
-              !Array.isArray(dados.vencidos)
+              !Array.isArray(dados.vencidos) ||
+              !Array.isArray(dados.todasValidades)
             ) {
               throw new Error(
-                'Resposta de alertas inválida.'
+                'Resposta de alertas ou validades inválida. Verifique a atualização da API.'
               );
             }
 
@@ -495,6 +545,8 @@ export default function EstoqueClient() {
     setGruposAbertos([]);
     setCategoriasAbertas([]);
     setBusca('');
+    setBuscaValidade('');
+    setFiltroValidade('todos');
   }
 
   /* ABRIR E FECHAR RELAÇÕES */
@@ -502,8 +554,18 @@ export default function EstoqueClient() {
   function alternarAlerta(
     tipo: TipoAlerta
   ) {
+    setValidadesAbertas(false);
+
     setAlertaAberto((atual) =>
       atual === tipo ? null : tipo
+    );
+  }
+
+  function alternarValidades() {
+    setAlertaAberto(null);
+
+    setValidadesAbertas(
+      (atual) => !atual
     );
   }
 
@@ -567,7 +629,7 @@ export default function EstoqueClient() {
       );
     }, [registros]);
 
-  /* BUSCA RÁPIDA */
+  /* BUSCA RÁPIDA DO ESTOQUE */
 
   const estoqueFiltrado =
     useMemo(() => {
@@ -584,6 +646,77 @@ export default function EstoqueClient() {
           ).includes(termo)
       );
     }, [estoqueConsolidado, busca]);
+
+  /* CONSULTA COMPLETA DE VALIDADES */
+
+  const validadesFiltradas =
+    useMemo(() => {
+      const termo =
+        normalizar(buscaValidade);
+
+      return alertas.todasValidades
+        .filter((item) => {
+          if (
+            termo &&
+            !normalizar(
+              item.nome
+            ).includes(termo) &&
+            !normalizar(
+              item.lote || ''
+            ).includes(termo)
+          ) {
+            return false;
+          }
+
+          if (
+            filtroValidade ===
+            'vencidos'
+          ) {
+            return (
+              item.diasRestantes < 0
+            );
+          }
+
+          if (
+            filtroValidade ===
+            'aVencer'
+          ) {
+            return (
+              item.diasRestantes >= 0 &&
+              item.diasRestantes <= 30
+            );
+          }
+
+          if (
+            filtroValidade ===
+            'validos'
+          ) {
+            return (
+              item.diasRestantes > 30
+            );
+          }
+
+          return true;
+        })
+        .sort((a, b) => {
+          const diferenca =
+            a.diasRestantes -
+            b.diasRestantes;
+
+          if (diferenca !== 0) {
+            return diferenca;
+          }
+
+          return a.nome.localeCompare(
+            b.nome,
+            'pt-BR'
+          );
+        });
+    }, [
+      alertas.todasValidades,
+      buscaValidade,
+      filtroValidade,
+    ]);
 
   /* ORGANIZAR POR GRUPOS */
 
@@ -642,10 +775,9 @@ export default function EstoqueClient() {
   function recolherTudo() {
     setGruposAbertos([]);
     setCategoriasAbertas([]);
-    setBusca('');
   }
 
-  /* RELAÇÃO DE CADA ALERTA */
+  /* RENDERIZAR ALERTAS */
 
   function renderizarAlertas(
     tipo: TipoAlerta,
@@ -653,25 +785,32 @@ export default function EstoqueClient() {
   ) {
     const lista = alertas[tipo];
 
+    if (lista.length === 0) {
+      return (
+        <p
+          style={{
+            ...estiloInformacao,
+            padding: '8px 0',
+          }}
+        >
+          Nenhum gênero nesta situação.
+        </p>
+      );
+    }
+
     return (
       <div
         style={{
-          marginTop: '7px',
-          paddingTop: '7px',
+          marginTop: '9px',
           borderTop: '1px solid #284334',
         }}
       >
-        {lista.length === 0 && (
-          <p style={estiloInformacao}>
-            Nenhuma ocorrência.
-          </p>
-        )}
-
         {lista.map((item, indice) => (
           <article
             key={item.id}
             style={{
               padding: '8px 0',
+
               borderBottom:
                 indice < lista.length - 1
                   ? '1px solid #23392c'
@@ -761,6 +900,8 @@ export default function EstoqueClient() {
       </div>
     );
   }
+
+  /* TELA PRINCIPAL */
 
   return (
     <div
@@ -865,135 +1006,509 @@ export default function EstoqueClient() {
               {erroAlertas}
             </div>
           ) : (
-            <div
-              style={{
-                marginBottom: '14px',
-              }}
-            >
-              {opcoesAlertas.map(
-                (opcao) => {
-                  const aberto =
-                    alertaAberto ===
-                    opcao.id;
+            <>
+              <div
+                style={{
+                  marginBottom: '10px',
+                }}
+              >
+                {opcoesAlertas.map(
+                  (opcao) => {
+                    const aberto =
+                      alertaAberto ===
+                      opcao.id;
 
-                  const quantidade =
-                    alertas.resumo[
-                      opcao.id
-                    ];
+                    const quantidade =
+                      alertas.resumo[
+                        opcao.id
+                      ];
 
-                  const corAtiva =
-                    quantidade === 0
-                      ? '#a9b9af'
-                      : opcao.cor;
+                    const corAtiva =
+                      quantidade === 0
+                        ? '#a9b9af'
+                        : opcao.cor;
 
-                  return (
-                    <section
-                      key={opcao.id}
-                      style={{
-                        ...estiloPainel,
-                        borderColor:
-                          `${corAtiva}55`,
-                        background:
-                          `${corAtiva}06`,
-                        marginBottom: '7px',
-                      }}
-                    >
-                      <div
-                        className="ec-alerta-cabecalho"
+                    return (
+                      <section
+                        key={opcao.id}
+                        style={{
+                          ...estiloPainel,
+                          borderColor:
+                            `${corAtiva}55`,
+                          background:
+                            `${corAtiva}06`,
+                          marginBottom: '7px',
+                        }}
                       >
-                        {/* TÍTULO NÃO CLICÁVEL */}
-
                         <div
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: '6px',
-                            flex: 1,
-                            minWidth: 0,
-                          }}
+                          className="ec-alerta-cabecalho"
                         >
-                          <span
-                            aria-hidden="true"
+                          <div
                             style={{
-                              color: corAtiva,
-                              fontSize: '17px',
-                              flexShrink: 0,
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: '6px',
+                              flex: 1,
+                              minWidth: 0,
                             }}
                           >
-                            {opcao.icone}
-                          </span>
+                            <span
+                              aria-hidden="true"
+                              style={{
+                                color: corAtiva,
+                                fontSize: '17px',
+                                flexShrink: 0,
+                              }}
+                            >
+                              {opcao.icone}
+                            </span>
+
+                            <strong
+                              style={{
+                                fontSize: '16px',
+                                lineHeight: 1.35,
+                                overflowWrap: 'anywhere',
+                              }}
+                            >
+                              {opcao.nome}
+                            </strong>
+                          </div>
 
                           <strong
                             style={{
-                              fontSize: '16px',
-                              lineHeight: 1.35,
-                              overflowWrap: 'anywhere',
+                              fontSize: '20px',
+                              color: corAtiva,
+                              flexShrink: 0,
+                              fontVariantNumeric:
+                                'tabular-nums',
                             }}
                           >
-                            {opcao.nome}
+                            {quantidade}
                           </strong>
+
+                          <button
+                            type="button"
+                            aria-expanded={aberto}
+                            aria-controls={
+                              `alerta-${opcao.id}`
+                            }
+                            aria-label={
+                              `${aberto ? 'Fechar' : 'Ver'} ${opcao.nome}`
+                            }
+                            onClick={() =>
+                              alternarAlerta(
+                                opcao.id
+                              )
+                            }
+                            style={{
+                              ...estiloBotao,
+                              color: corAtiva,
+                              border:
+                                `1px solid ${corAtiva}88`,
+                              background:
+                                aberto
+                                  ? `${corAtiva}18`
+                                  : 'transparent',
+                            }}
+                          >
+                            {aberto
+                              ? 'Fechar ▴'
+                              : 'Ver ▾'}
+                          </button>
                         </div>
 
-                        <strong
-                          style={{
-                            fontSize: '20px',
-                            color: corAtiva,
-                            flexShrink: 0,
-                            fontVariantNumeric:
-                              'tabular-nums',
-                          }}
+                        <div
+                          id={`alerta-${opcao.id}`}
+                          hidden={!aberto}
                         >
-                          {quantidade}
-                        </strong>
+                          {aberto &&
+                            renderizarAlertas(
+                              opcao.id,
+                              opcao.cor
+                            )}
+                        </div>
+                      </section>
+                    );
+                  }
+                )}
+              </div>
 
-                        {/* SOMENTE O BOTÃO ABRE */}
+              {/* CONSULTA DE TODAS AS VALIDADES */}
 
-                        <button
-                          type="button"
-                          aria-expanded={aberto}
-                          aria-controls={
-                            `alerta-${opcao.id}`
-                          }
-                          aria-label={
-                            `${aberto ? 'Fechar' : 'Ver'} ${opcao.nome}`
-                          }
-                          onClick={() =>
-                            alternarAlerta(
-                              opcao.id
-                            )
-                          }
-                          style={{
-                            ...estiloBotao,
-                            color: corAtiva,
-                            border:
-                              `1px solid ${corAtiva}88`,
-                            background:
-                              aberto
-                                ? `${corAtiva}18`
-                                : 'transparent',
-                          }}
-                        >
-                          {aberto
-                            ? 'Fechar ▴'
-                            : 'Ver ▾'}
-                        </button>
-                      </div>
+              <section
+                style={{
+                  ...estiloPainel,
+                  borderColor: '#438761',
+                  marginBottom: '18px',
+                }}
+              >
+                <div
+                  className="ec-alerta-cabecalho"
+                >
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '7px',
+                      flex: 1,
+                      minWidth: 0,
+                    }}
+                  >
+                    <span
+                      aria-hidden="true"
+                      style={{
+                        fontSize: '19px',
+                      }}
+                    >
+                      📅
+                    </span>
+
+                    <strong
+                      style={{
+                        fontSize: '16px',
+                        color: '#83d5a4',
+                        lineHeight: 1.35,
+                      }}
+                    >
+                      Consultar validades
+                    </strong>
+                  </div>
+
+                  <strong
+                    style={{
+                      fontSize: '20px',
+                      color: '#83d5a4',
+                      flexShrink: 0,
+                    }}
+                  >
+                    {
+                      alertas.todasValidades
+                        .length
+                    }
+                  </strong>
+
+                  <button
+                    type="button"
+                    aria-expanded={
+                      validadesAbertas
+                    }
+                    aria-controls="consulta-validades"
+                    onClick={
+                      alternarValidades
+                    }
+                    style={{
+                      ...estiloBotao,
+                      color: '#83d5a4',
+                      border:
+                        '1px solid #438761',
+                      background:
+                        validadesAbertas
+                          ? '#183b26'
+                          : 'transparent',
+                    }}
+                  >
+                    {validadesAbertas
+                      ? 'Fechar ▴'
+                      : 'Ver ▾'}
+                  </button>
+                </div>
+
+                <div
+                  id="consulta-validades"
+                  hidden={
+                    !validadesAbertas
+                  }
+                >
+                  {validadesAbertas && (
+                    <>
+                      {/* BUSCA DE VALIDADES */}
 
                       <div
-                        id={`alerta-${opcao.id}`}
-                        hidden={!aberto}
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '6px',
+                          marginTop: '14px',
+                          marginBottom: '10px',
+                        }}
                       >
-                        {aberto &&
-                          renderizarAlertas(
-                            opcao.id,
-                            opcao.cor
-                          )}
+                        <input
+                          type="search"
+                          aria-label="Buscar gênero ou lote"
+                          value={
+                            buscaValidade
+                          }
+                          onChange={(event) =>
+                            setBuscaValidade(
+                              event.target.value
+                            )
+                          }
+                          placeholder="Buscar gênero ou lote..."
+                          style={
+                            estiloBusca
+                          }
+                        />
+
+                        {buscaValidade && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setBuscaValidade('')
+                            }
+                            style={
+                              estiloBotaoNeutro
+                            }
+                          >
+                            Limpar
+                          </button>
+                        )}
                       </div>
-                    </section>
-                  );
-                }
-              )}
-            </div>
+
+                      {/* FILTROS DE VALIDADE */}
+
+                      <div
+                        className="ec-filtros-validade"
+                      >
+                        {(
+                          [
+                            {
+                              id: 'todos',
+                              nome: 'Todos',
+                              cor: '#d4e2d9',
+                            },
+                            {
+                              id: 'vencidos',
+                              nome: 'Vencidos',
+                              cor: '#f87171',
+                            },
+                            {
+                              id: 'aVencer',
+                              nome: 'Até 30 dias',
+                              cor: '#eab308',
+                            },
+                            {
+                              id: 'validos',
+                              nome: 'Acima de 30 dias',
+                              cor: '#83d5a4',
+                            },
+                          ] as const
+                        ).map((filtro) => (
+                          <button
+                            key={filtro.id}
+                            type="button"
+                            aria-pressed={
+                              filtroValidade ===
+                              filtro.id
+                            }
+                            onClick={() =>
+                              setFiltroValidade(
+                                filtro.id
+                              )
+                            }
+                            style={{
+                              ...estiloBotao,
+                              minHeight: '38px',
+                              fontSize: '12px',
+                              padding: '6px 8px',
+                              color: filtro.cor,
+
+                              border:
+                                filtroValidade ===
+                                filtro.id
+                                  ? `1px solid ${filtro.cor}`
+                                  : '1px solid #355143',
+
+                              background:
+                                filtroValidade ===
+                                filtro.id
+                                  ? `${filtro.cor}18`
+                                  : 'transparent',
+                            }}
+                          >
+                            {filtro.nome}
+                          </button>
+                        ))}
+                      </div>
+
+                      <p
+                        style={{
+                          ...estiloInformacao,
+                          fontSize: '12px',
+                          marginBottom: '10px',
+                        }}
+                      >
+                        {
+                          validadesFiltradas.length
+                        }{' '}
+                        lote(s) com saldo em estoque
+                      </p>
+
+                      {/* RELAÇÃO DE VALIDADES */}
+
+                      {validadesFiltradas.length ===
+                        0 && (
+                        <p
+                          style={{
+                            ...estiloInformacao,
+                            padding: '10px 0',
+                          }}
+                        >
+                          Nenhum lote encontrado
+                          para esta consulta.
+                        </p>
+                      )}
+
+                      {validadesFiltradas.map(
+                        (item) => {
+                          const cor =
+                            corValidade(
+                              item.diasRestantes
+                            );
+
+                          return (
+                            <article
+                              key={item.id}
+                              style={{
+                                background:
+                                  '#102018',
+
+                                border:
+                                  '1px solid #284334',
+
+                                borderLeft:
+                                  `3px solid ${cor}`,
+
+                                borderRadius:
+                                  '8px',
+
+                                padding: '10px',
+
+                                marginBottom:
+                                  '8px',
+                              }}
+                            >
+                              <div
+                                style={
+                                  estiloLinha
+                                }
+                              >
+                                <strong
+                                  style={{
+                                    flex: 1,
+                                    minWidth: 0,
+                                    fontSize: '16px',
+                                    overflowWrap:
+                                      'anywhere',
+                                  }}
+                                >
+                                  {item.nome}
+                                </strong>
+
+                                <strong
+                                  style={{
+                                    fontSize: '16px',
+                                    whiteSpace:
+                                      'nowrap',
+                                    flexShrink: 0,
+                                    color: '#eef7f1',
+                                  }}
+                                >
+                                  {formatarQuantidade(
+                                    item.quantidade
+                                  )}{' '}
+
+                                  {item.unidade}
+                                </strong>
+                              </div>
+
+                              <p
+                                style={
+                                  estiloInformacao
+                                }
+                              >
+                                Lote:{' '}
+                                {item.lote ||
+                                  'Não informado'}
+                              </p>
+
+                              {item.locais.length >
+                                0 && (
+                                <p
+                                  style={
+                                    estiloInformacao
+                                  }
+                                >
+                                  Local:{' '}
+
+                                  {item.locais.join(
+                                    ' · '
+                                  )}
+                                </p>
+                              )}
+
+                              <div
+                                style={{
+                                  display: 'flex',
+                                  flexWrap: 'wrap',
+                                  alignItems:
+                                    'center',
+                                  justifyContent:
+                                    'space-between',
+                                  gap: '5px',
+                                  marginTop: '8px',
+                                }}
+                              >
+                                <span
+                                  style={{
+                                    fontSize: '14px',
+                                    color: '#dce9e0',
+                                  }}
+                                >
+                                  Validade:{' '}
+
+                                  <strong
+                                    style={{
+                                      color: cor,
+                                    }}
+                                  >
+                                    {formatarData(
+                                      item.validade
+                                    )}
+                                  </strong>
+                                </span>
+
+                                <span
+                                  style={{
+                                    fontSize: '12px',
+                                    fontWeight: 700,
+                                    color: cor,
+                                  }}
+                                >
+                                  {textoValidade(
+                                    item.diasRestantes
+                                  )}
+                                </span>
+                              </div>
+
+                              {item.situacao ===
+                                'INATIVO' && (
+                                <p
+                                  style={
+                                    estiloInformacao
+                                  }
+                                >
+                                  Gênero inativo
+                                </p>
+                              )}
+                            </article>
+                          );
+                        }
+                      )}
+                    </>
+                  )}
+                </div>
+              </section>
+            </>
           )}
 
           {/* ESTOQUE GERAL */}
@@ -1024,7 +1539,11 @@ export default function EstoqueClient() {
                     Estoque geral
                   </h2>
 
-                  <p style={estiloInformacao}>
+                  <p
+                    style={
+                      estiloInformacao
+                    }
+                  >
                     {
                       estoqueConsolidado
                         .length
@@ -1043,7 +1562,9 @@ export default function EstoqueClient() {
                   <button
                     type="button"
                     onClick={expandirTudo}
-                    style={estiloBotaoNeutro}
+                    style={
+                      estiloBotaoNeutro
+                    }
                   >
                     Expandir
                   </button>
@@ -1051,7 +1572,9 @@ export default function EstoqueClient() {
                   <button
                     type="button"
                     onClick={recolherTudo}
-                    style={estiloBotaoNeutro}
+                    style={
+                      estiloBotaoNeutro
+                    }
                   >
                     Recolher
                   </button>
@@ -1078,16 +1601,7 @@ export default function EstoqueClient() {
                     )
                   }
                   placeholder="Buscar gênero..."
-                  style={{
-                    flex: 1,
-                    width: '100%',
-                    minWidth: 0,
-                    minHeight: '44px',
-                    margin: 0,
-                    padding: '8px 10px',
-                    fontSize: '16px',
-                    boxSizing: 'border-box',
-                  }}
+                  style={estiloBusca}
                 />
 
                 {busca && (
@@ -1096,14 +1610,17 @@ export default function EstoqueClient() {
                     onClick={() =>
                       setBusca('')
                     }
-                    style={estiloBotaoNeutro}
+                    style={
+                      estiloBotaoNeutro
+                    }
                   >
                     Limpar
                   </button>
                 )}
               </div>
 
-              {estoqueFiltrado.length === 0 && (
+              {estoqueFiltrado.length ===
+                0 && (
                 <p
                   style={{
                     ...estiloInformacao,
@@ -1133,7 +1650,9 @@ export default function EstoqueClient() {
                       marginBottom: '8px',
                     }}
                   >
-                    <div style={estiloLinha}>
+                    <div
+                      style={estiloLinha}
+                    >
                       <div
                         style={{
                           flex: 1,
@@ -1151,10 +1670,15 @@ export default function EstoqueClient() {
                           {grupo.nome}
                         </strong>
 
-                        <p style={estiloInformacao}>
+                        <p
+                          style={
+                            estiloInformacao
+                          }
+                        >
                           {grupo.itens.length}{' '}
                           gêneros
                           {' · '}
+
                           {somarPorUnidade(
                             grupo.itens
                           )}
@@ -1216,7 +1740,9 @@ export default function EstoqueClient() {
                                 className="ec-categoria"
                               >
                                 <div
-                                  style={estiloLinha}
+                                  style={
+                                    estiloLinha
+                                  }
                                 >
                                   <div
                                     style={{
@@ -1395,6 +1921,13 @@ export default function EstoqueClient() {
           min-width: 0;
         }
 
+        .estoque-compacto .ec-filtros-validade {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 6px;
+          margin-bottom: 10px;
+        }
+
         .estoque-compacto .ec-categoria {
           padding: 9px 0 7px 5px;
           border-bottom: 1px solid #284334;
@@ -1437,6 +1970,15 @@ export default function EstoqueClient() {
 
           .estoque-compacto .ec-genero {
             padding: 8px 0;
+          }
+
+          .estoque-compacto .ec-filtros-validade {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+          }
+
+          .estoque-compacto .ec-filtros-validade button {
+            width: 100% !important;
           }
         }
 
