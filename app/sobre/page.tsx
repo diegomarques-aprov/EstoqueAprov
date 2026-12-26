@@ -210,6 +210,9 @@ export default function SobrePage() {
               ['📊', 'Relatórios gerenciais'],
               ['📋', 'QDAA mensal'],
               ['🚚', 'Ressuprimento QS'],
+              ['◷', 'Consulta de validade'],
+              ['▤', 'Consolidação bimestral QS'],
+              ['↓', 'Exportação Excel e PDF'],
             ].map(([icone, texto]) => (
               <div
                 key={texto}
@@ -340,6 +343,43 @@ export default function SobrePage() {
             extraordinárias sem alterar o
             planejamento original.
           </p>
+
+          <p
+            style={{
+              margin: '14px 0 0',
+              fontSize: '15px',
+              lineHeight: 1.7,
+              color: '#f5ead6',
+              textAlign: 'justify',
+              textIndent: '1.8em',
+            }}
+          >
+            O módulo de Apoio ao QDAA permite
+            consolidar as movimentações dos gêneros
+            QS em consultas mensais ou de dois meses
+            consecutivos, apresentando estoque
+            inicial, recebimentos, devoluções,
+            consumo, perdas, ajustes e estoque
+            final calculado.
+          </p>
+
+          <p
+            style={{
+              margin: '14px 0 0',
+              fontSize: '15px',
+              lineHeight: 1.7,
+              color: '#f5ead6',
+              textAlign: 'justify',
+              textIndent: '1.8em',
+            }}
+          >
+            As informações podem ser consultadas
+            individualmente ou em tabela consolidada,
+            com exportação em Excel, PDF e impressão.
+            A consulta bimestral auxilia o planejamento
+            do ressuprimento, sem alterar a
+            periodicidade mensal do QDAA.
+          </p>
         </section>
 
         {/* IDENTIFICAÇÃO DO DESENVOLVEDOR */}
@@ -417,7 +457,7 @@ export default function SobrePage() {
           </div>
         </section>
 
-        {/* NOVIDADES DA ATUALIZAÇÃO */}
+        {/* NOVIDADES DA VERSÃO 1.9.1 */}
 
         <section
           style={{
@@ -449,7 +489,146 @@ export default function SobrePage() {
               fontWeight: 600,
             }}
           >
-            Melhorias na gestão, organização e
+            Versão 1.9.1 — 26/12/2026
+          </p>
+
+          {[
+            {
+              titulo: 'Apoio ao QDAA aprimorado',
+              descricao:
+                'Consolidação mensal ou de dois meses consecutivos dos gêneros QS, incluindo todos os gêneros cadastrados, mesmo sem saldo ou movimentação.',
+            },
+            {
+              titulo: 'Relatório consolidado por gênero',
+              descricao:
+                'Apresentação das informações de estoque inicial, saldos iniciais lançados, recebimentos, devoluções, consumo, perdas, ajustes e estoque final em uma única tabela.',
+            },
+            {
+              titulo: 'Exportação do QDAA em Excel',
+              descricao:
+                'Geração de planilha XLSX com uma aba para a relação dos gêneros QS e outra para os totais separados por unidade de medida.',
+            },
+            {
+              titulo: 'Exportação do QDAA em PDF',
+              descricao:
+                'Geração de documento paginado em formato A4 paisagem para conferência, arquivamento e apoio à elaboração do QDAA.',
+            },
+            {
+              titulo: 'Impressão do relatório',
+              descricao:
+                'Possibilidade de imprimir a relação consolidada de todos os gêneros QS do período selecionado.',
+            },
+            {
+              titulo: 'Filtros de consulta',
+              descricao:
+                'Busca por nome do gênero, seleção de itens com ou sem movimentação e identificação de gêneros com saldo final zerado.',
+            },
+            {
+              titulo: 'Consulta individual de gêneros QS',
+              descricao:
+                'Visualização detalhada das movimentações e do estoque físico atual de cada gênero, mediante botão de consulta.',
+            },
+            {
+              titulo: 'Recebimento simplificado',
+              descricao:
+                'Inclusão de novos itens na parte superior da relação de recebimento, facilitando os lançamentos consecutivos e reduzindo a necessidade de rolagem da tela.',
+            },
+            {
+              titulo: 'Consulta de datas de validade',
+              descricao:
+                'Facilidade para consultar as informações de validade dos gêneros e acompanhar os respectivos lotes.',
+            },
+            {
+              titulo: 'Melhorias para dispositivos móveis',
+              descricao:
+                'Botões compactos, filtros organizados e opções de visualização individual ou consolidada, facilitando a utilização pelo celular.',
+            },
+          ].map((item, indice, lista) => (
+            <div
+              key={item.titulo}
+              style={{
+                display: 'flex',
+                alignItems: 'flex-start',
+                gap: '10px',
+                padding: '10px 0',
+                borderBottom:
+                  indice < lista.length - 1
+                    ? '1px solid rgba(92, 62, 32, .15)'
+                    : 'none',
+              }}
+            >
+              <span
+                aria-hidden="true"
+                style={{
+                  color: '#294735',
+                  fontSize: '17px',
+                  fontWeight: 900,
+                  flexShrink: 0,
+                }}
+              >
+                ✓
+              </span>
+
+              <div style={{ minWidth: 0 }}>
+                <strong
+                  style={{
+                    display: 'block',
+                    color: '#173b2a',
+                    fontSize: '15px',
+                    lineHeight: 1.4,
+                  }}
+                >
+                  {item.titulo}
+                </strong>
+
+                <p
+                  style={{
+                    margin: '4px 0 0',
+                    fontSize: '14px',
+                    lineHeight: 1.5,
+                    color: '#4e493e',
+                  }}
+                >
+                  {item.descricao}
+                </p>
+              </div>
+            </div>
+          ))}
+        </section>
+
+        {/* MELHORIAS ANTERIORES */}
+
+        <section
+          style={{
+            padding: '20px',
+            marginBottom: '16px',
+            borderRadius: '20px',
+            background: 'rgba(255, 250, 238, .78)',
+            border: '1px solid rgba(92, 62, 32, .18)',
+            boxShadow:
+              '0 8px 24px rgba(73, 48, 27, .12)',
+          }}
+        >
+          <h2
+            style={{
+              margin: '0 0 6px',
+              color: '#173b2a',
+              fontSize: '20px',
+            }}
+          >
+            Melhorias anteriores
+          </h2>
+
+          <p
+            style={{
+              margin: '0 0 14px',
+              fontSize: '14px',
+              lineHeight: 1.5,
+              color: '#79562f',
+              fontWeight: 600,
+            }}
+          >
+            Evolução da gestão, organização e
             utilização do sistema.
           </p>
 
