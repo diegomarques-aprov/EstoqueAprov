@@ -486,6 +486,26 @@ export default function ManualEstoqueAprov() {
               estoque zerado, lotes a vencer e vencidos.</li>
           </Passos>
 
+          <Titulo>Consulta das datas de validade</Titulo>
+
+          <Passos>
+            <li>Acesse <strong>Consultar estoque</strong>.</li>
+            <li>Selecione a classe QS ou QR desejada.</li>
+            <li>Localize <strong>Consultar validades</strong> e toque no botão <strong>Ver</strong>.</li>
+            <li>Utilize a busca pelo nome do gênero ou pelo lote.</li>
+            <li>
+              Escolha o filtro <strong>Todos</strong>, <strong>Vencidos</strong>,
+              {' '}<strong>Até 30 dias</strong> ou <strong>Acima de 30 dias</strong>.
+            </li>
+            <li>Confira as datas de validade e os saldos dos lotes apresentados.</li>
+          </Passos>
+
+          <Aviso tipo="informacao">
+            A consulta de validades apresenta os lotes com saldo em estoque
+            e data de validade registrada. O filtro Todos inclui também os
+            lotes cuja validade é superior a 30 dias.
+          </Aviso>
+
           <Aviso tipo="informacao">
             A consulta consolidada não elimina o histórico das entradas,
             saídas, locais e lotes. A rastreabilidade permanece disponível
@@ -534,8 +554,12 @@ export default function ManualEstoqueAprov() {
               Informe o valor unitário quando essa informação estiver
               disponível.
             </li>
-            <li>Adicione outros gêneros, se necessário.</li>
-            <li>Revise o recebimento e confirme.</li>
+            <li>
+              Toque em <strong>+ Adicionar</strong> para incluir outros
+              gêneros, se necessário. O novo item será apresentado na
+              parte superior da relação.
+            </li>
+            <li>Revise todos os itens do recebimento e confirme.</li>
           </Passos>
 
           <Aviso>
@@ -577,7 +601,11 @@ export default function ManualEstoqueAprov() {
             <li>Selecione grupo, categoria e gênero.</li>
             <li>Confira o saldo disponível.</li>
             <li>Informe a quantidade.</li>
-            <li>Adicione outros gêneros, quando necessário.</li>
+            <li>
+              Toque em <strong>+ Adicionar</strong> para incluir outros
+              gêneros, quando necessário. O novo item será apresentado
+              na parte superior da relação.
+            </li>
             <li>Revise e confirme a saída.</li>
           </Passos>
 
@@ -782,13 +810,96 @@ export default function ManualEstoqueAprov() {
 
           <Titulo>Apoio ao QDAA</Titulo>
 
+          <Texto>
+            O Apoio ao QDAA consolida os dados de todos os gêneros QS
+            cadastrados, inclusive aqueles com estoque zerado, inativos
+            ou sem movimentação no período.
+          </Texto>
+
           <Passos>
             <li>Acesse <strong>QDAA / Ressuprimento QS</strong>.</li>
             <li>Entre em <strong>Apoio ao QDAA</strong>.</li>
-            <li>Selecione o mês e o ano.</li>
-            <li>Gere o QDAA.</li>
-            <li>Confira as informações e movimentações dos gêneros QS.</li>
+            <li>
+              Selecione o tipo de consulta: <strong>Mensal</strong> ou
+              {' '}<strong>Bimestral</strong>.
+            </li>
+            <li>
+              Informe o mês e o ano. Na consulta bimestral, informe o
+              mês inicial: o sistema considerará dois meses consecutivos,
+              inclusive quando o segundo mês pertencer ao ano seguinte.
+            </li>
+            <li>Toque em <strong>Gerar QDAA</strong>.</li>
+            <li>Confira o período e os indicadores apresentados.</li>
           </Passos>
+
+          <Titulo>Visualização consolidada e por gênero</Titulo>
+
+          <Quadro titulo="Consolidado">
+            Apresenta todos os gêneros em uma tabela contendo unidade de
+            medida, estoque inicial, saldo inicial lançado no período,
+            recebimentos, devoluções, consumo, perdas, ajustes e estoque
+            final calculado. No celular, deslize a tabela lateralmente
+            para visualizar todas as colunas.
+          </Quadro>
+
+          <Quadro titulo="Por gênero">
+            Exibe a relação dos gêneros individualmente. Toque no botão
+            Consultar para verificar as informações detalhadas, incluindo
+            o estoque final calculado para o período e o estoque físico
+            atual registrado no sistema.
+          </Quadro>
+
+          <Titulo>Busca e filtros</Titulo>
+
+          <Texto>
+            Utilize o campo Buscar gênero para localizar um item pelo
+            nome e o campo Filtrar para selecionar todos os gêneros,
+            aqueles com movimentação, sem movimentação ou com saldo
+            final zerado.
+          </Texto>
+
+          <Titulo>Exportação e impressão</Titulo>
+
+          <Passos>
+            <li>
+              <strong>Excel:</strong> gera um arquivo XLSX com a relação
+              dos gêneros QS e uma segunda aba contendo os totais
+              separados por unidade de medida.
+            </li>
+            <li>
+              <strong>PDF:</strong> gera o relatório paginado em formato
+              A4 paisagem, para conferência e arquivamento.
+            </li>
+            <li>
+              <strong>Imprimir:</strong> abre as opções de impressão
+              disponíveis no navegador ou dispositivo utilizado.
+            </li>
+          </Passos>
+
+          <Aviso tipo="informacao">
+            As exportações para Excel, PDF e a impressão incluem todos
+            os gêneros QS do período consultado, independentemente dos
+            filtros utilizados para a visualização na tela. Os totais são
+            separados por unidade de medida, sem somar unidades distintas.
+          </Aviso>
+
+          <Titulo>Como interpretar o estoque final</Titulo>
+
+          <Texto>
+            O estoque final calculado corresponde ao estoque inicial,
+            acrescido dos saldos iniciais lançados no período, recebimentos
+            e devoluções, descontados o consumo, as perdas e os ajustes
+            negativos, considerando também os ajustes positivos.
+            Transferências internas não alteram o saldo total do gênero.
+          </Texto>
+
+          <Aviso>
+            O estoque final calculado é referente ao período selecionado.
+            Não deve ser confundido com o estoque físico atual. O QDAA
+            permanece mensal, e a consulta bimestral serve como apoio ao
+            planejamento QS. O relatório não substitui o documento
+            institucional de QDAA.
+          </Aviso>
 
           <Titulo>Planejamento de Ressuprimento QS</Titulo>
 
